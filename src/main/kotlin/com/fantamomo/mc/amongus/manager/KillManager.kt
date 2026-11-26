@@ -34,6 +34,7 @@ class KillManager(val game: Game) {
             it.profile = ResolvableProfile.resolvableProfile(owner.profile)
             it.pose = Pose.SLEEPING
             it.isImmovable = true
+            it.isInvulnerable = true
             it.persistentDataContainer.set(CORPSE_KEY, PersistentDataType.BYTE, 1)
             it.equipment.setHelmet(owner.color.toItemStack(owner.armorTrim))
             EntityManager.addEntityToRemoveOnEnd(game, it)
@@ -96,6 +97,7 @@ class KillManager(val game: Game) {
             p.sendHurtAnimation(0f)
         }
         markAsDead(target, DeadReason.Murdered(imposter))
+        game.eventManager.call(PlayerKillEvent(imposter, target))
         if (target.role.definition == TheDamnedRole) {
             game.meetingManager.callMeeting(
                 imposter,
@@ -252,6 +254,7 @@ class KillManager(val game: Game) {
             p.sendHurtAnimation(0f)
         }
         markAsDead(target, DeadReason.Poisoned(witch))
+        game.eventManager.call(PlayerKillEvent(witch, target))
 //        if (target.role.definition == TheDamnedRole) {
 //            game.meetingManager.callMeeting(
 //                witch,
@@ -344,6 +347,8 @@ class KillManager(val game: Game) {
 
     fun getCorpses(): List<Corpse> = corpses.toList()
 
+    fun corpseOf(target: AmongUsPlayer): Corpse? = corpses.find { it.owner === target }
+
     fun killNearestAsSheriff(sheriff: AmongUsPlayer) {
         val loc = sheriff.location
         var nearest: AmongUsPlayer? = null
@@ -416,6 +421,7 @@ class KillManager(val game: Game) {
             p.sendHurtAnimation(0f)
         }
         markAsDead(target, DeadReason.Murdered(sheriff))
+        game.eventManager.call(PlayerKillEvent(sheriff, target))
 
         if (!target.role.definition.team.canByKilledBySheriff) {
             target.humanOrNull?.statistics?.killedBySheriffWrong?.increment()
@@ -459,8 +465,6 @@ class KillManager(val game: Game) {
         val killerStatistics = killer.humanOrNull?.statistics
         val targetStatistics = target.humanOrNull?.statistics
         if (killerStatistics == null && targetStatistics == null) return
-
-        game.eventManager.call(PlayerKillEvent(killer, target))
 
         killerStatistics?.kills[killer.role.definition]?.increment()
         targetStatistics?.killed[killer.role.definition]?.increment()
