@@ -35,7 +35,7 @@ object PlaceBeehiveAbility : Ability<PlaceBeehiveAbility, PlaceBeehiveAbility.As
 
                 condition(
                     BlockReason.custom("notMaxBeehives"),
-                    Component.translatable("ability.sheriff_kill.sheriff_kill.tooltip")
+                    Component.translatable("ability.place_beehive.place_beehive.tooltip")
                 ) {
                     role.beehives.size >= role.maxBeehives
                 }
@@ -46,7 +46,7 @@ object PlaceBeehiveAbility : Ability<PlaceBeehiveAbility, PlaceBeehiveAbility.As
 
                     render {
                         itemType = ItemType.BEE_SPAWN_EGG
-                        translationKey = "ability.sheriff_kill.sheriff_kill.active"
+                        translationKey = "ability.place_beehive.place_beehive.active"
                     }
 
                     onRightClick {
@@ -65,9 +65,9 @@ object PlaceBeehiveAbility : Ability<PlaceBeehiveAbility, PlaceBeehiveAbility.As
                         itemType = ItemType.BARRIER
                         when (ctx.getBlockReason()) {
                             BlockReason.Dead ->
-                                translationKey = "ability.kill.kill.dead"
+                                translationKey = "ability.place_beehive.place_beehive.dead"
                             is BlockReason.Custom ->
-                                translationKey = "ability.sheriff_kill.sheriff_kill.deactivate"
+                                translationKey = "ability.place_beehive.place_beehive.deactivate"
                             else -> {}
                         }
                     }
