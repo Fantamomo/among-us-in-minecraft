@@ -14,14 +14,26 @@ import kotlin.contracts.contract
 
 val AmongUsPlayer.internal: AbstractAmongUsPlayer
     get() {
-        contract { returns() implies (this@internal is AbstractAmongUsPlayer) }
+        contract {
+            returns() implies (this@internal is AbstractAmongUsPlayer)
+            returnsParameter(this@internal)
+        }
         return this as AbstractAmongUsPlayer
     }
 
 internal val AmongUsPlayer.internalEntity: LivingEntity?
-    get() = when (this) {
-        is BotAmongUsPlayer -> controller.entity
-        is HumanAmongUsPlayer -> player
+    get() {
+        contract { returnsNotNull() implies (this@internalEntity is AbstractAmongUsPlayer) }
+        return when (this) {
+            is BotAmongUsPlayer -> controller.entity
+            is HumanAmongUsPlayer -> player
+        }
+    }
+
+internal val AmongUsPlayer.internalEntityOrMannequin: LivingEntity
+    get() {
+        contract { returnsNotNull() implies (this@internalEntityOrMannequin is AbstractAmongUsPlayer) }
+        return internalEntity ?: mannequin
     }
 
 val AmongUsPlayer.isHuman: Boolean
@@ -35,7 +47,10 @@ val AmongUsPlayer.isHuman: Boolean
 
 val AmongUsPlayer.human: HumanAmongUsPlayer
     get() {
-        contract { returns() implies (this@human is HumanAmongUsPlayer) }
+        contract {
+            returns() implies (this@human is HumanAmongUsPlayer)
+            returnsParameter(this@human)
+        }
         if (!isHuman) throw IllegalStateException("Player is not a human")
         return this
     }
@@ -57,7 +72,10 @@ val AmongUsPlayer.isBot: Boolean
 
 val AmongUsPlayer.bot: BotAmongUsPlayer
     get() {
-        contract { returns() implies (this@bot is BotAmongUsPlayer) }
+        contract {
+            returns() implies (this@bot is BotAmongUsPlayer)
+            returnsParameter(this@bot)
+        }
         if (!isBot) throw IllegalStateException("Player is not a bot")
         return this
     }

@@ -34,6 +34,7 @@ interface Role<R : Role<R, A>, A : AssignedRole<R, A>> {
             roles.filter { it.id !in AmongUsConfig.Roles.disabled }.toSet()
 
         val crewmates: Set<Role<*, *>> = createSet(
+            BeekeeperRole,
             CrewmateRole,
             CameraManRole,
             EngineerRole,

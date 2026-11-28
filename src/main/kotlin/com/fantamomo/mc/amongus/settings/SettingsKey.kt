@@ -144,9 +144,16 @@ data class SettingsKey<T : Any, S : SettingsType<T>>(
             val DURATION = key("roles.camouflage.duration", DurationSettingsType.min(1.seconds), 10.seconds)
         }
 
+        object BEEKEEPER : SettingsGroup("roles.beekeeper", ItemType.BEE_NEST, parent = ROLES) {
+            val COOLDOWN = key("roles.beekeeper.cooldown", DurationSettingsType.min(1.seconds), 60.seconds, defaultValueOnDebug = 1.seconds)
+            val MAX_CONCURRENT_BEEHIVES = key("roles.beekeeper.max_concurrent_beehives", IntSettingsType.min(1), 2)
+            val BEE_FOLLOW_DURATION = key("roles.beekeeper.bee_follow_duration", DurationSettingsType.min(1.seconds), 20.seconds)
+            val BEE_SEE_DISTANCE = key("roles.beekeeper.bee_see_distance", IntSettingsType.positive, 0)
+        }
+
         init {
             // force init all sub objects
-            ROLE_CHANCES; MINER; MORPHLING; WITCH; GHOST; CANNIBAL; ARSONIST; REVEAL_TEAM; CAMOUFLAGE
+            ROLE_CHANCES; MINER; MORPHLING; WITCH; GHOST; CANNIBAL; ARSONIST; REVEAL_TEAM; CAMOUFLAGE; BEEKEEPER
         }
     }
 
