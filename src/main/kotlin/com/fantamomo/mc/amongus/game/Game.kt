@@ -182,6 +182,15 @@ class Game(
         if (players.size >= maxPlayers) return false
         if (!ignoreBanned && player.uniqueId in bannedPlayers) return false
         if (PlayerManager.exists(player.uniqueId)) return false
+        if (AmongUsConstants.VOICE_CHAT_AVAILABLE &&
+            AmongUsVoiceChatPlugin.isInitialized() &&
+            AmongUsConfig.VoiceChat.requireMod &&
+            AmongUsVoiceChatPlugin.getVoiceChatApi().getConnectionOf(player.uniqueId)?.isConnected != true
+        ) {
+            // long expression, but it only checks if the player has the voice chat mod and if it is required
+            // and the player hasn't the mod, we return false
+            return false
+        }
         val newPlayer = PlayerManager.joinGame(player, this)
         scoreboardManager.addLobbyPlayer(newPlayer)
         actionLog.add(PlayerActionElements.PlayerJoin(player.uniqueId, AmongUsPlayerType.HUMAN))

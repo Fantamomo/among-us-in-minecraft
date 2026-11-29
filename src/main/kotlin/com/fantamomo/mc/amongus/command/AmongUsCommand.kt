@@ -2,6 +2,7 @@ package com.fantamomo.mc.amongus.command
 
 import com.fantamomo.mc.adventure.text.*
 import com.fantamomo.mc.amongus.AmongUs
+import com.fantamomo.mc.amongus.AmongUsConstants
 import com.fantamomo.mc.amongus.advancement.AdvancementsInventory
 import com.fantamomo.mc.amongus.area.GameArea
 import com.fantamomo.mc.amongus.command.Permissions.required
@@ -10,6 +11,7 @@ import com.fantamomo.mc.amongus.data.AmongUsConfig
 import com.fantamomo.mc.amongus.game.Game
 import com.fantamomo.mc.amongus.game.GameManager
 import com.fantamomo.mc.amongus.game.GamePhase
+import com.fantamomo.mc.amongus.integration.voicechat.AmongUsVoiceChatPlugin
 import com.fantamomo.mc.amongus.languages.component
 import com.fantamomo.mc.amongus.languages.numeric
 import com.fantamomo.mc.amongus.languages.string
@@ -414,9 +416,9 @@ private fun PaperCommand.createCommand() = literal("create") {
                 return@execute 0
             }
 
-            if (GameManager.getGames().size >= AmongUsConfig.GameCreation.maxGames && (!AmongUsConfig.GameCreation.ignoreAdmins || !player.hasPermission(
-                    Permissions.ADMIN_GAME_CREATE
-                ))
+            if (GameManager.getGames().size >= AmongUsConfig.GameCreation.maxGames &&
+                (!AmongUsConfig.GameCreation.ignoreAdmins ||
+                        !player.hasPermission(Permissions.ADMIN_GAME_CREATE))
             ) {
                 sendMessage {
                     translatable("command.error.game.create.max_reached") {
@@ -424,6 +426,17 @@ private fun PaperCommand.createCommand() = literal("create") {
                             numeric("max", AmongUsConfig.GameCreation.maxGames)
                         }
                     }
+                }
+                return@execute 0
+            }
+
+            if (AmongUsConstants.VOICE_CHAT_AVAILABLE &&
+                AmongUsVoiceChatPlugin.isInitialized() &&
+                AmongUsConfig.VoiceChat.requireMod &&
+                AmongUsVoiceChatPlugin.getVoiceChatApi().getConnectionOf(player.uniqueId)?.isConnected != true
+            ) {
+                sendMessage {
+                    translatable("command.error.voice_chat.not_connected")
                 }
                 return@execute 0
             }
@@ -556,6 +569,18 @@ private fun PaperCommand.joinCommand() = literal("join") {
                 }
                 return@execute 0
             }
+
+            if (AmongUsConstants.VOICE_CHAT_AVAILABLE &&
+                AmongUsVoiceChatPlugin.isInitialized() &&
+                AmongUsConfig.VoiceChat.requireMod &&
+                AmongUsVoiceChatPlugin.getVoiceChatApi().getConnectionOf(executor.uniqueId)?.isConnected != true
+            ) {
+                sendMessage {
+                    translatable("command.error.voice_chat.not_connected")
+                }
+                return@execute 0
+            }
+
             if (executor.uniqueId in game.bannedPlayers) {
                 sendMessage {
                     translatable("command.error.admin.game.join.banned")
