@@ -212,6 +212,12 @@ class Game(
         audiences.forEach { it.setDirty() }
         logger.info("Adding player: ${player.name}")
         updateVoiceChatState(VoiceChatUpdateCause.PlayerJoined(newPlayer))
+        if (AmongUsConstants.VOICE_CHAT_AVAILABLE &&
+            AmongUsVoiceChatPlugin.isInitialized() &&
+            AmongUsConfig.VoiceChat.useVoiceChatCategories
+        ) {
+            AmongUsVoiceChatPlugin.sendCategoriesToPlayer(newPlayer)
+        }
         return true
     }
 
@@ -464,6 +470,12 @@ class Game(
         amongUsPlayer.modification?.onStart()
         audiences.forEach { it.setDirty() }
         if (!amongUsPlayer.isAlive()) amongUsPlayer.addGhostImprovements()
+        if (AmongUsConstants.VOICE_CHAT_AVAILABLE &&
+            AmongUsVoiceChatPlugin.isInitialized() &&
+            AmongUsConfig.VoiceChat.useVoiceChatCategories
+        ) {
+            AmongUsVoiceChatPlugin.sendCategoriesToPlayer(amongUsPlayer)
+        }
     }
 
     fun sendChatMessage(component: Component) {
@@ -878,6 +890,12 @@ class Game(
                 LastPlayerLocationManager.remove(amongUsPlayer.uuid.toKotlinUuid())
                 removePlayer0(amongUsPlayer)
                 amongUsPlayer.player = null
+            }
+            if (AmongUsConstants.VOICE_CHAT_AVAILABLE &&
+                AmongUsVoiceChatPlugin.isInitialized() &&
+                AmongUsConfig.VoiceChat.useVoiceChatCategories
+            ) {
+                AmongUsVoiceChatPlugin.removeCategoriesFromPlayer(amongUsPlayer)
             }
             if (future == null) removePlayer0(amongUsPlayer)
             return future == null
