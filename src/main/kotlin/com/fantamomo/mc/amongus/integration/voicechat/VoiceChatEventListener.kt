@@ -1,11 +1,13 @@
 package com.fantamomo.mc.amongus.integration.voicechat
 
+import com.fantamomo.mc.adventure.text.translatable
 import com.fantamomo.mc.amongus.data.AmongUsConfig
 import com.fantamomo.mc.amongus.game.GamePhase
 import com.fantamomo.mc.amongus.player.AmongUsPlayer
 import com.fantamomo.mc.amongus.player.PlayerManager
 import com.fantamomo.mc.amongus.player.isAlive
 import com.fantamomo.mc.amongus.player.isBot
+import com.fantamomo.mc.amongus.util.sendComponent
 import de.maxhenkel.voicechat.api.VoicechatConnection
 import de.maxhenkel.voicechat.api.events.*
 import org.bukkit.entity.Player
@@ -19,6 +21,9 @@ object VoiceChatEventListener {
         registration.registerEvent(VoicechatServerStartedEvent::class.java, this::onVoicechatServerStarted, 500)
         registration.registerEvent(MicrophonePacketEvent::class.java, this::onMicrophone, 500)
         registration.registerEvent(EntitySoundPacketEvent::class.java, this::onEntitySound, 500)
+        registration.registerEvent(CreateGroupEvent::class.java, this::onCreateGroup, 500)
+        registration.registerEvent(JoinGroupEvent::class.java, this::onJoinGroup, 500)
+        registration.registerEvent(LeaveGroupEvent::class.java, this::onLeaveGroup, 500)
     }
 
     fun onVoicechatServerStarted(event: VoicechatServerStartedEvent) {
@@ -255,6 +260,26 @@ object VoiceChatEventListener {
 
         if (!VoiceChatProximityChecker.shouldSendAudio(amongUsSender, amongUsReceiver)) {
             event.cancel()
+        }
+    }
+
+    fun onCreateGroup(event: CreateGroupEvent) = onGroupEvent(event)
+
+    fun onJoinGroup(event: JoinGroupEvent) = onGroupEvent(event)
+
+    fun onLeaveGroup(event: LeaveGroupEvent) = onGroupEvent(event)
+
+    private fun onGroupEvent(event: GroupEvent) {
+        val connection = event.connection ?: return
+        val player = connection.player.player as? Player ?: return
+        val amongUsPlayer = PlayerManager.getPlayer(player) ?: return
+        amongUsPlayer.audience.sendComponent {
+            when (event) {
+                is CreateGroupEvent -> translatable("game.voicechat.blocked.group.create")
+                is JoinGroupEvent -> translatable("game.voicechat.blocked.group.join")
+                is LeaveGroupEvent -> translatable("game.voicechat.blocked.group.leave")
+                else -> logger.warn("Unknown group event: $event")
+            }
         }
     }
 }
