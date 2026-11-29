@@ -7,16 +7,22 @@ import com.fantamomo.mc.amongus.player.PlayerManager
 import com.fantamomo.mc.amongus.player.isAlive
 import com.fantamomo.mc.amongus.player.isBot
 import de.maxhenkel.voicechat.api.VoicechatConnection
-import de.maxhenkel.voicechat.api.events.EntitySoundPacketEvent
-import de.maxhenkel.voicechat.api.events.EventRegistration
-import de.maxhenkel.voicechat.api.events.MicrophonePacketEvent
+import de.maxhenkel.voicechat.api.events.*
 import org.bukkit.entity.Player
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 
 object VoiceChatEventListener {
+    private val logger: Logger = LoggerFactory.getLogger(VoiceChatEventListener::class.java)
 
     fun register(registration: EventRegistration) {
+        registration.registerEvent(VoicechatServerStartedEvent::class.java, this::onVoicechatServerStarted, 500)
         registration.registerEvent(MicrophonePacketEvent::class.java, this::onMicrophone, 500)
         registration.registerEvent(EntitySoundPacketEvent::class.java, this::onEntitySound, 500)
+    }
+
+    fun onVoicechatServerStarted(event: VoicechatServerStartedEvent) {
+        AmongUsVoiceChatPlugin.registerVolumeCategory()
     }
 
     fun onMicrophone(event: MicrophonePacketEvent) {
@@ -31,14 +37,13 @@ object VoiceChatEventListener {
         // if voice chat is not enabled for this game (e.g. chat fallback), do not send the sound packet
         if (!sender.game.voiceChatEnabled) return
 
-        @Suppress("DEPRECATION") // TODO: use the new builder function
-        val soundPacket = event.packet.toStaticSoundPacket()
+        val soundPacket = event.packet
 
         val phase = sender.game.phase
 
         VoiceChatProximityChecker.markSpeaking(sender)
 
-        fun sendIfInReach(receiver: AmongUsPlayer, connection: VoicechatConnection) {
+        fun sendIfInReach(receiver: AmongUsPlayer, connection: VoicechatConnection, category: String?) {
             val audibility = VoiceChatProximityChecker.resolve(
                 sender,
                 receiver,
@@ -48,13 +53,17 @@ object VoiceChatEventListener {
 
             when (audibility) {
                 VoiceChatProximityChecker.Audibility.Unrestricted ->
-                    event.voicechat.sendStaticSoundPacketTo(connection, soundPacket)
+                    event.voicechat.sendStaticSoundPacketTo(
+                        connection,
+                        soundPacket.staticSoundPacketBuilder().category(category).build()
+                    )
 
                 is VoiceChatProximityChecker.Audibility.Positional -> {
                     // The position and range encode how loud (muffled) and from which direction the voice is heard
                     val packet = event.packet.locationalSoundPacketBuilder()
                         .position(event.voicechat.createPosition(audibility.x, audibility.y, audibility.z))
                         .distance(audibility.range.toFloat())
+                        .category(category)
                         .build()
                     event.voicechat.sendLocationalSoundPacketTo(connection, packet)
                 }
@@ -72,16 +81,19 @@ object VoiceChatEventListener {
 
             if (!sender.isAlive() && !receiver.isAlive() && !AmongUsConfig.VoiceChat.deadPlayersEnabled) continue
 
+            val category: VoiceChatVolumeCategory?
+
             when (phase) {
                 GamePhase.LOBBY, GamePhase.STARTING -> {
                     if (!AmongUsConfig.VoiceChat.lobbyEnabled) continue
+                    category = VoiceChatVolumeCategory.LOBBY
                 }
 
                 GamePhase.REVEALING_ROLES -> continue
 
                 GamePhase.RUNNING -> {
                     if (!AmongUsConfig.VoiceChat.inGameEnabled) continue
-                    sendIfInReach(receiver, connection)
+                    sendIfInReach(receiver, connection, categoryIdFor(sender, receiver, VoiceChatVolumeCategory.IN_GAME))
                     continue
                 }
 
@@ -90,18 +102,49 @@ object VoiceChatEventListener {
                 GamePhase.VOTING,
                 GamePhase.ENDING_MEETING -> {
                     if (!AmongUsConfig.VoiceChat.meetingEnabled) {
-                        sendIfInReach(receiver, connection)
+                        // meeting voice chat is disabled, so we fall back to the in game restrictions
+                        sendIfInReach(receiver, connection, categoryIdFor(sender, receiver, VoiceChatVolumeCategory.MEETING))
                         continue
                     }
+                    category = VoiceChatVolumeCategory.MEETING
                 }
 
                 GamePhase.FINISHED -> {
                     // Voice chat is always enabled after the game has finished
+                    category = null
                 }
             }
 
-            event.voicechat.sendStaticSoundPacketTo(connection, soundPacket)
+            val packet = soundPacket.staticSoundPacketBuilder()
+                .category(categoryIdFor(sender, receiver, category))
+                .build()
+
+            event.voicechat.sendStaticSoundPacketTo(connection, packet)
         }
+    }
+
+    /**
+     * Resolves the id of the volume category a voice packet from [sender] to [receiver] should be played in.
+     *
+     * Dead/alive relations take precedence over the [phaseCategory]:
+     * - dead -> dead uses [VoiceChatVolumeCategory.DEAD]
+     * - alive -> dead uses [VoiceChatVolumeCategory.ALIVE]
+     *
+     * Returns `null` (no category, regular voice chat volume) if the category is not enabled,
+     * since only enabled categories are sent to the clients.
+     */
+    private fun categoryIdFor(
+        sender: AmongUsPlayer,
+        receiver: AmongUsPlayer,
+        phaseCategory: VoiceChatVolumeCategory?,
+    ): String? {
+        val category = when {
+            receiver.isAlive() -> phaseCategory
+            sender.isAlive() -> VoiceChatVolumeCategory.ALIVE
+            else -> VoiceChatVolumeCategory.DEAD
+        } ?: return null
+        if (category !in AmongUsVoiceChatPlugin.enabledCategories) return null
+        return category.id
     }
 
     /**
@@ -175,11 +218,13 @@ object VoiceChatEventListener {
                 // if lobby voice chat are enabled, just return
                 return
             }
+
             GamePhase.REVEALING_ROLES -> {
                 // in the revealing roles phase, always cancel the event
                 event.cancel()
                 return
             }
+
             GamePhase.RUNNING -> {
                 if (!AmongUsConfig.VoiceChat.inGameEnabled) {
                     // if in game voice chat are disabled, cancel the event
@@ -187,6 +232,7 @@ object VoiceChatEventListener {
                     return
                 }
             }
+
             GamePhase.CALLING_MEETING,
             GamePhase.DISCUSSION,
             GamePhase.VOTING,
@@ -196,6 +242,7 @@ object VoiceChatEventListener {
                     return
                 }
             }
+
             GamePhase.FINISHED -> {
                 // if finished voice chat are enabled, just return
                 return
