@@ -187,5 +187,19 @@ voice-chat:
   # If false, players with the mod can still use voice chat, while players without it may be at a disadvantage.
   fallback-to-text-chat: true
 
+  # Should voice chat be disabled for everyone in a game if at least one bot is in the game.
+  # If true, the game falls back to text chat for everyone.
+  # If false, players with the mod can still use voice chat, while bots still do not get the voice messages.
+  fallback-to-text-chat-with-bots: false
+
+  # What should happen if a player's voice chat disconnects while a game is running?
+  # Possible values:
+  #   continue - Voice chat stays enabled for everyone else. The disconnected player is ignored
+  #              until they reconnect, even if 'fallback-to-text-chat' is enabled.
+  #   disable  - The 'fallback-to-text-chat' rule applies as usual: if it is enabled,
+  #              voice chat is disabled for everyone until the player reconnects.
+  # In the lobby, the 'fallback-to-text-chat' rule always applies.
+  in-game-disconnect-behavior: continue
+
 # Should we animate the scoreboard?
 animate-scoreboard: true
