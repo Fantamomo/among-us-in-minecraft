@@ -201,5 +201,20 @@ voice-chat:
   # In the lobby, the 'fallback-to-text-chat' rule always applies.
   in-game-disconnect-behavior: continue
 
+  # Volume categories.
+  # Should voices be sorted into separate Simple Voice Chat volume categories?
+  # If true, each player can set the volume of each category on their own in the
+  # Simple Voice Chat "Adjust Volumes" menu (press V). The following categories are added:
+  #   - In game:                 players talking during a game (outside of meetings)
+  #   - Meetings:                players talking during a meeting
+  #   - Dead:                    dead players talking to each other
+  #   - Alive (heard by dead):   living players as heard by dead players
+  # A category is only shown if the matching voice chat setting above is enabled
+  # (e.g. "In game" is hidden if 'in-game-enabled' is false, and "Alive (heard by dead)"
+  # is hidden if 'dead-players-can-hear-alive' is false).
+  # Example: a dead player can turn down "Alive (heard by dead)" to focus on the other dead players.
+  # If false, voices are sent without a category and only the regular voice chat volume applies.
+  use-voice-chat-categories: true
+
 # Should we animate the scoreboard?
 animate-scoreboard: true

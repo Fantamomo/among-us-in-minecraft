@@ -103,6 +103,8 @@ object AmongUsConfig {
             ?.let(DisconnectBehavior::getOrNull)
             ?: DisconnectBehavior.CONTINUE
 
+        val useVoiceChatCategories = section.getBoolean("use-voice-chat-categories", true)
+
         /**
          * What happens if a player's voice chat disconnects while a game is running.
          */
