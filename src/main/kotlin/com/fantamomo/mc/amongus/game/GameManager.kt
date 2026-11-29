@@ -209,4 +209,17 @@ object GameManager {
     internal fun markForRemove(game: Game) {
         markedForRemove.add(game)
     }
+
+    fun findByName(name: String, exact: Boolean = true): Game? {
+        for (game in games) {
+            if (exact) {
+                if (name == game.name) return game
+            } else {
+                if (name.equals(game.name, ignoreCase = true)) return game
+                if (name.replace(" ", "").equals(game.name.replace(" ", ""), ignoreCase = true)) return game
+                if (name.replace("-", "").equals(game.name.replace("-", ""), ignoreCase = true)) return game
+            }
+        }
+        return null
+    }
 }

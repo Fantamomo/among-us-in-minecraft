@@ -21,10 +21,21 @@ import io.papermc.paper.command.brigadier.CommandSourceStack
 import io.papermc.paper.command.brigadier.argument.CustomArgumentType
 import java.util.concurrent.CompletableFuture
 
-class GameArgumentType(val onlyLobbyGames: Boolean = true, val showOnlyLobbyGames: Boolean = onlyLobbyGames) : CustomArgumentType<Game, String> {
+class GameArgumentType(
+    val onlyLobbyGames: Boolean = true,
+    val showOnlyLobbyGames: Boolean = onlyLobbyGames,
+    val allowNames: Boolean = true,
+    val showNames: Boolean = false
+) : CustomArgumentType<Game, String> {
 
     override fun parse(reader: StringReader): Game {
         val input = reader.readUnquotedString()
+
+        if (allowNames) {
+            val byName = GameManager.findByName(input, exact = false)
+            if (byName != null) return byName
+        }
+
         if (input.length != 4) throw invalidLength.createWithContext(reader, input)
         for (char in input) if (!char.isLetterOrDigit()) throw invalidCodeChars.createWithContext(reader, input)
         val game = GameManager[input.uppercase()] ?: throw gameNotFound.createWithContext(reader, input)
@@ -43,6 +54,12 @@ class GameArgumentType(val onlyLobbyGames: Boolean = true, val showOnlyLobbyGame
         val input = builder.remaining
         for (game in GameManager.getGames()) {
             if (showOnlyLobbyGames && game.phase != GamePhase.LOBBY && game.phase != GamePhase.STARTING) continue
+            if (allowNames && showNames) {
+                val name = game.name
+                if (name.startsWith(input, ignoreCase = true)) builder.suggest(name)
+                if (name.replace(" ", "").startsWith(input.replace(" ", ""), ignoreCase = true)) builder.suggest(name)
+                if (name.replace("-", "").startsWith(input.replace("-", ""), ignoreCase = true)) builder.suggest(name)
+            }
             val code = game.code
             if (!code.startsWith(input, ignoreCase = true)) continue
             builder.suggest(code, AdventureComponent(textComponent {
