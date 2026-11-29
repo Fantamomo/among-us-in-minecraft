@@ -129,6 +129,8 @@ class HumanAmongUsPlayer internal constructor(
             return AmongUsVoiceChatPlugin.getVoiceChatApi().getConnectionOf(uuid)
         }
 
+    val previousVoiceChatGroup: UUID? = runCatching { voiceChatConnection?.group?.id }.getOrNull()
+
     override fun canSee(other: AmongUsPlayer) = player?.canSee(other.mannequin) == true
     override fun tick(tickContext: TickContext) {
         super.tick(tickContext)
