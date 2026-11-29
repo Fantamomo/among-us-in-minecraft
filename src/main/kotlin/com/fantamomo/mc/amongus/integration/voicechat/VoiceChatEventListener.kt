@@ -276,6 +276,8 @@ object VoiceChatEventListener {
         val connection = event.connection ?: return
         val player = connection.player.player as? Player ?: return
         val amongUsPlayer = PlayerManager.getPlayer(player) ?: return
+        if (amongUsPlayer.game.voiceChatGroupChanges) return
+        event.cancel()
         amongUsPlayer.audience.sendComponent {
             when (event) {
                 is CreateGroupEvent -> translatable("game.voicechat.blocked.group.create")

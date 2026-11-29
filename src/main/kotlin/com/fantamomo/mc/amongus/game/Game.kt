@@ -189,6 +189,9 @@ class Game(
     var voiceChatGroup: Group? = null
         private set
 
+    var voiceChatGroupChanges: Boolean = false
+        private set
+
     init {
         navGraph = NavGraphBuilder(this).build()
         if (voiceChatEnabled) {
@@ -229,7 +232,12 @@ class Game(
         if (AmongUsConstants.VOICE_CHAT_AVAILABLE &&
             AmongUsVoiceChatPlugin.isInitialized()
         ) {
-            newPlayer.voiceChatConnection?.group = voiceChatGroup
+            try {
+                voiceChatGroupChanges = true
+                newPlayer.voiceChatConnection?.group = voiceChatGroup
+            } finally {
+                voiceChatGroupChanges = false
+            }
             if (AmongUsConfig.VoiceChat.useVoiceChatCategories) {
                 AmongUsVoiceChatPlugin.sendCategoriesToPlayer(newPlayer)
             }
@@ -295,8 +303,14 @@ class Game(
                 val voiceChatConnection = player.voiceChatConnection
                 if (voiceChatConnection != null) {
                     if (voiceChatConnection.group == voiceChatGroup) {
-                        val oldGroup = player.previousVoiceChatGroup?.let { AmongUsVoiceChatPlugin.getVoiceChatApi().getGroup(it) }
-                        voiceChatConnection.group = oldGroup
+                        val oldGroup =
+                            player.previousVoiceChatGroup?.let { AmongUsVoiceChatPlugin.getVoiceChatApi().getGroup(it) }
+                        try {
+                            voiceChatGroupChanges = true
+                            voiceChatConnection.group = oldGroup
+                        } finally {
+                            voiceChatGroupChanges = false
+                        }
                     }
                 }
                 if (AmongUsConfig.VoiceChat.useVoiceChatCategories) {
@@ -501,10 +515,17 @@ class Game(
         audiences.forEach { it.setDirty() }
         if (!amongUsPlayer.isAlive()) amongUsPlayer.addGhostImprovements()
         if (AmongUsConstants.VOICE_CHAT_AVAILABLE &&
-            AmongUsVoiceChatPlugin.isInitialized() &&
-            AmongUsConfig.VoiceChat.useVoiceChatCategories
+            AmongUsVoiceChatPlugin.isInitialized()
         ) {
-            AmongUsVoiceChatPlugin.sendCategoriesToPlayer(amongUsPlayer)
+            try {
+                voiceChatGroupChanges = true
+                amongUsPlayer.voiceChatConnection?.group = voiceChatGroup
+            } finally {
+                voiceChatGroupChanges = false
+            }
+            if (AmongUsConfig.VoiceChat.useVoiceChatCategories) {
+                AmongUsVoiceChatPlugin.sendCategoriesToPlayer(amongUsPlayer)
+            }
         }
     }
 
@@ -760,7 +781,12 @@ class Game(
 
         if (AmongUsConstants.VOICE_CHAT_AVAILABLE && AmongUsVoiceChatPlugin.isInitialized()) {
             val api = AmongUsVoiceChatPlugin.getVoiceChatApi()
-            api.removeGroup(uuid.toJavaUuid())
+            try {
+                voiceChatGroupChanges = true
+                api.removeGroup(uuid.toJavaUuid())
+            } finally {
+                voiceChatGroupChanges = false
+            }
         }
 
         if (AmongUsConfig.AI.generateGameSummary && AiService.isEnabled()) {
