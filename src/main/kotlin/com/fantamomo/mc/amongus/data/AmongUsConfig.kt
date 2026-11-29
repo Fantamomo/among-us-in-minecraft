@@ -105,6 +105,8 @@ object AmongUsConfig {
 
         val useVoiceChatCategories = section.getBoolean("use-voice-chat-categories", true)
 
+        val createGroups = section.getBoolean("create-groups", true)
+
         /**
          * What happens if a player's voice chat disconnects while a game is running.
          */

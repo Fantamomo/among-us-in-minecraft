@@ -216,5 +216,15 @@ voice-chat:
   # If false, voices are sent without a category and only the regular voice chat volume applies.
   use-voice-chat-categories: true
 
+  # Voice chat groups.
+  # Should each game create its own private Simple Voice Chat group?
+  # If true, a private group is created for every game and each player who joins the game is added to it.
+  # This way all players of the game are listed in the voice chat group overlay, including who is currently talking.
+  # Players are removed from their current group when they join a game.
+  # After the game they are added back to their previous group, as long as it still exists.
+  # If false, no groups are created and players stay in their current groups.
+  # But we still only allow voice chat in the restrictions as defined above
+  create-groups: true
+
 # Should we animate the scoreboard?
 animate-scoreboard: true
