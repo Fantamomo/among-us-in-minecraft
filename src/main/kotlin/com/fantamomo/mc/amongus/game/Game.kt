@@ -14,6 +14,8 @@ import com.fantamomo.mc.amongus.ai.MeetingAiService
 import com.fantamomo.mc.amongus.area.GameArea
 import com.fantamomo.mc.amongus.data.AmongUsConfig
 import com.fantamomo.mc.amongus.data.AmongUsDebug
+import com.fantamomo.mc.amongus.integration.voicechat.AmongUsVoiceChatPlugin
+import com.fantamomo.mc.amongus.integration.voicechat.VoiceChatProximityChecker
 import com.fantamomo.mc.amongus.languages.component
 import com.fantamomo.mc.amongus.languages.string
 import com.fantamomo.mc.amongus.manager.*
@@ -168,6 +170,9 @@ class Game(
     private var botHasJoined = false
     private var lobbyChatAiServiceDownWarningSend = false
 
+    var voiceChatEnabled: Boolean = AmongUsConstants.VOICE_CHAT_AVAILABLE && AmongUsVoiceChatPlugin.isInitialized()
+        private set
+
     init {
         navGraph = NavGraphBuilder(this).build()
     }
@@ -311,6 +316,7 @@ class Game(
         roleManager.tick(tickContext)
         morphManager.tick()
         ghostFormManager.tick()
+        if (voiceChatEnabled) VoiceChatProximityChecker.tick(this, tickContext)
 
         val now = Clock.System.now()
 
