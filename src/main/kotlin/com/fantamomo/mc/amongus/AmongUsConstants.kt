@@ -2,6 +2,7 @@ package com.fantamomo.mc.amongus
 
 import com.fantamomo.mc.amongus.data.AmongUsDebug
 import com.fantamomo.mc.amongus.util.JarType
+import com.fantamomo.mc.amongus.util.classExists
 import org.bukkit.configuration.file.YamlConfiguration
 import java.io.IOException
 import java.net.URL
@@ -46,6 +47,11 @@ sealed interface AmongUsConstants {
      */
     val UNATTACHED: Boolean?
 
+    /**
+     * Represents whether the voice chat plugin is installed and loaded.
+     */
+    val VOICE_CHAT_AVAILABLE: Boolean
+
     companion object : AmongUsConstants {
         private var delegate: Impl? = null
         private val impl: Impl
@@ -55,6 +61,7 @@ sealed interface AmongUsConstants {
         override val GIT_HASH get() = impl.GIT_HASH
         override val JAR_TYPE get() = impl.JAR_TYPE
         override val UNATTACHED get() = impl.UNATTACHED
+        override val VOICE_CHAT_AVAILABLE get() = impl.VOICE_CHAT_AVAILABLE
 
         internal class Impl(private val dataDirectory: Path) : AmongUsConstants {
             private val paperPluginYml: YamlConfiguration?
@@ -90,6 +97,7 @@ sealed interface AmongUsConstants {
             override val GIT_HASH by lazy { paperPluginYml?.getString("git-hash") }
             override val JAR_TYPE by lazy { manifest?.mainAttributes?.getValue("Jar-Type")?.let(JarType::get) ?: JarType.UNKNOWN }
             override val UNATTACHED by lazy { paperPluginYml?.getBoolean("unattached") }
+            override val VOICE_CHAT_AVAILABLE by lazy { classExists("de.maxhenkel.voicechat.api.BukkitVoicechatService") }
         }
     }
 }

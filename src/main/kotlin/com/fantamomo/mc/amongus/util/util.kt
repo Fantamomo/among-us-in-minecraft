@@ -37,3 +37,10 @@ inline fun <T, R> T.catch(block: T.() -> R): Result<R> {
         Result.failure(e)
     }
 }
+
+internal fun classExists(name: String): Boolean = try {
+    Class.forName(name)
+    true
+} catch (e: ClassNotFoundException) {
+    false
+}
