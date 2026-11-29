@@ -32,8 +32,7 @@ import com.fantamomo.mc.amongus.sabotage.SabotageManager
 import com.fantamomo.mc.amongus.settings.Settings
 import com.fantamomo.mc.amongus.settings.SettingsKey
 import com.fantamomo.mc.amongus.task.TaskManager
-import com.fantamomo.mc.amongus.util.BotsJoinMessages
-import com.fantamomo.mc.amongus.util.TickContext
+import com.fantamomo.mc.amongus.util.*
 import com.fantamomo.mc.amongus.util.audience.ListAudience
 import com.fantamomo.mc.amongus.util.coroutines.ServerThread
 import com.fantamomo.mc.amongus.util.internal.NMS
@@ -42,8 +41,7 @@ import com.fantamomo.mc.amongus.util.log.ActionLogManager
 import com.fantamomo.mc.amongus.util.log.ActionLogUploader
 import com.fantamomo.mc.amongus.util.log.elements.GameActionElements
 import com.fantamomo.mc.amongus.util.log.elements.PlayerActionElements
-import com.fantamomo.mc.amongus.util.sendComponent
-import com.fantamomo.mc.amongus.util.toSmartString
+import de.maxhenkel.voicechat.api.Group
 import kotlinx.coroutines.*
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.JoinConfiguration
@@ -63,6 +61,7 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
+import kotlin.uuid.toJavaUuid
 import kotlin.uuid.toKotlinUuid
 
 /**
@@ -82,6 +81,7 @@ class Game(
 
     val uuid: Uuid = Uuid.random()
     val code: String = createRandomCode()
+    val name: String = GameNameGenerator.generate(GameManager.getGames().map { it.name })
 
     val logger = ComponentLogger.logger("Among Us: $code")
 
@@ -186,8 +186,22 @@ class Game(
     val voiceChatEnabled: Boolean
         get() = voiceChatDisableReason == null
 
+    var voiceChatGroup: Group? = null
+        private set
+
     init {
         navGraph = NavGraphBuilder(this).build()
+        if (voiceChatEnabled) {
+            voiceChatGroup = AmongUsVoiceChatPlugin.getVoiceChatApi()
+                .groupBuilder()
+                .setId(uuid.toJavaUuid())
+                .setName("AU: $name")
+                .setHidden(true)
+                .setPassword(generatePassword())
+                .setPersistent(true)
+                .setType(Group.Type.ISOLATED)
+                .build()
+        }
     }
 
     fun addPlayer(player: Player, ignoreBanned: Boolean = false): Boolean {
@@ -213,10 +227,12 @@ class Game(
         logger.info("Adding player: ${player.name}")
         updateVoiceChatState(VoiceChatUpdateCause.PlayerJoined(newPlayer))
         if (AmongUsConstants.VOICE_CHAT_AVAILABLE &&
-            AmongUsVoiceChatPlugin.isInitialized() &&
-            AmongUsConfig.VoiceChat.useVoiceChatCategories
+            AmongUsVoiceChatPlugin.isInitialized()
         ) {
-            AmongUsVoiceChatPlugin.sendCategoriesToPlayer(newPlayer)
+            newPlayer.voiceChatConnection?.group = voiceChatGroup
+            if (AmongUsConfig.VoiceChat.useVoiceChatCategories) {
+                AmongUsVoiceChatPlugin.sendCategoriesToPlayer(newPlayer)
+            }
         }
         return true
     }
@@ -273,6 +289,20 @@ class Game(
             waypointManager.removePlayer(player)
             actionBarManager.removeAll(player)
             scoreboardManager.removePlayer(player)
+            if (AmongUsConstants.VOICE_CHAT_AVAILABLE &&
+                AmongUsVoiceChatPlugin.isInitialized()
+            ) {
+                val voiceChatConnection = player.voiceChatConnection
+                if (voiceChatConnection != null) {
+                    if (voiceChatConnection.group == voiceChatGroup) {
+                        val oldGroup = player.previousVoiceChatGroup?.let { AmongUsVoiceChatPlugin.getVoiceChatApi().getGroup(it) }
+                        voiceChatConnection.group = oldGroup
+                    }
+                }
+                if (AmongUsConfig.VoiceChat.useVoiceChatCategories) {
+                    AmongUsVoiceChatPlugin.removeCategoriesFromPlayer(player)
+                }
+            }
         }
         sabotageManager.removePlayer(player)
         taskManager.removePlayer(player)
@@ -728,6 +758,11 @@ class Game(
         eventManager.onGameStop()
         AdvancementManager.gameEnd(this)
 
+        if (AmongUsConstants.VOICE_CHAT_AVAILABLE && AmongUsVoiceChatPlugin.isInitialized()) {
+            val api = AmongUsVoiceChatPlugin.getVoiceChatApi()
+            api.removeGroup(uuid.toJavaUuid())
+        }
+
         if (AmongUsConfig.AI.generateGameSummary && AiService.isEnabled()) {
             AmongUs.scope.launch {
                 try {
@@ -891,12 +926,6 @@ class Game(
                 removePlayer0(amongUsPlayer)
                 amongUsPlayer.player = null
             }
-            if (AmongUsConstants.VOICE_CHAT_AVAILABLE &&
-                AmongUsVoiceChatPlugin.isInitialized() &&
-                AmongUsConfig.VoiceChat.useVoiceChatCategories
-            ) {
-                AmongUsVoiceChatPlugin.removeCategoriesFromPlayer(amongUsPlayer)
-            }
             if (future == null) removePlayer0(amongUsPlayer)
             return future == null
         } else removePlayer0(amongUsPlayer)
@@ -1035,9 +1064,12 @@ class Game(
         const val NEEDED_PLAYERS_FOR_START = 4
         val CODE_CHARS = ('A'..'Z') + ('0'..'9').toList()
         const val CODE_LENGTH = 4
+        private const val PASSWORD_LENGTH = 16
 
         fun validCode(code: String) = code.length == CODE_LENGTH && code.all { it in CODE_CHARS }
 
         private fun createRandomCode(): String = (1..CODE_LENGTH).map { CODE_CHARS.random() }.joinToString("")
+
+        private fun generatePassword(): String = (1..PASSWORD_LENGTH).map { CODE_CHARS.random() }.joinToString("")
     }
 }
