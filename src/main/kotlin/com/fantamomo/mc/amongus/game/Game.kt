@@ -170,8 +170,21 @@ class Game(
     private var botHasJoined = false
     private var lobbyChatAiServiceDownWarningSend = false
 
-    var voiceChatEnabled: Boolean = AmongUsConstants.VOICE_CHAT_AVAILABLE && AmongUsVoiceChatPlugin.isInitialized()
+    /**
+     * Players whose voice chat disconnected during a running game while
+     * [AmongUsConfig.VoiceChat.inGameDisconnectBehavior] is [AmongUsConfig.VoiceChat.DisconnectBehavior.CONTINUE].
+     * They are ignored by the fallback check until they reconnect or leave.
+     */
+    private val voiceChatToleratedPlayers: MutableSet<UUID> = mutableSetOf()
+
+    /**
+     * Why voice chat is currently disabled, or `null` if it is enabled.
+     */
+    var voiceChatDisableReason: VoiceChatDisableReason? = computeVoiceChatDisableReason(null)
         private set
+
+    val voiceChatEnabled: Boolean
+        get() = voiceChatDisableReason == null
 
     init {
         navGraph = NavGraphBuilder(this).build()
@@ -198,6 +211,7 @@ class Game(
         lobbyItemManger.addPlayer(newPlayer)
         audiences.forEach { it.setDirty() }
         logger.info("Adding player: ${player.name}")
+        updateVoiceChatState(VoiceChatUpdateCause.PlayerJoined(newPlayer))
         return true
     }
 
@@ -213,6 +227,7 @@ class Game(
         }
         botHasJoined = true
         actionLog.add(PlayerActionElements.PlayerJoin(bot.uuid, AmongUsPlayerType.BOT))
+        updateVoiceChatState(VoiceChatUpdateCause.BotJoined(bot))
         AmongUs.scope.launch {
             delay((10..500).random().milliseconds)
             val message = BotsJoinMessages.getRandomMessage(bot)
@@ -257,6 +272,11 @@ class Game(
         taskManager.removePlayer(player)
         morphManager.removePlayer(player)
         audiences.forEach { it.setDirty() }
+        voiceChatToleratedPlayers.remove(player.uuid)
+        updateVoiceChatState(
+            if (player.isBot) VoiceChatUpdateCause.BotLeft(player)
+            else VoiceChatUpdateCause.PlayerLeft(player)
+        )
     }
 
     fun tick(tickContext: TickContext) {
@@ -864,6 +884,132 @@ class Game(
         } else removePlayer0(amongUsPlayer)
         return true
     }
+
+    /**
+     * Must be called when the voice chat connection of [player] changes (connected / disconnected).
+     *
+     * - In the lobby, the fallback rules are always applied, so voice chat may be disabled or re-enabled.
+     * - While the game is running, [AmongUsConfig.VoiceChat.inGameDisconnectBehavior] decides whether
+     *   a disconnect disables voice chat for everyone or the player is simply ignored until they reconnect.
+     *
+     * All players are informed about the change and its reason.
+     */
+    fun onVoiceChatConnectionChanged(player: HumanAmongUsPlayer, connected: Boolean) {
+        if (player.game !== this || player !in players) return
+        if (phase == GamePhase.FINISHED) return
+
+        if (connected) {
+            val wasTolerated = voiceChatToleratedPlayers.remove(player.uuid)
+            if (wasTolerated && voiceChatEnabled) {
+                sendChatMessage(textComponent {
+                    translatable("game.voicechat.player_reconnected") {
+                        args { string("player", player.name) }
+                    }
+                })
+            }
+            updateVoiceChatState(VoiceChatUpdateCause.VoiceChatConnected(player))
+            return
+        }
+
+        val inLobby = phase == GamePhase.LOBBY || phase == GamePhase.STARTING
+        if (!inLobby && AmongUsConfig.VoiceChat.inGameDisconnectBehavior == AmongUsConfig.VoiceChat.DisconnectBehavior.CONTINUE) {
+            val added = voiceChatToleratedPlayers.add(player.uuid)
+            if (added && voiceChatEnabled) {
+                logger.info("Voice chat of ${player.name} disconnected, continuing voice chat for the other players")
+                sendChatMessage(textComponent {
+                    translatable("game.voicechat.player_disconnected.continue") {
+                        args { string("player", player.name) }
+                    }
+                })
+            }
+            return
+        }
+        updateVoiceChatState(VoiceChatUpdateCause.VoiceChatDisconnected(player))
+    }
+
+    /**
+     * Recalculates whether voice chat is enabled and, if the state (or the reason it is disabled) changed,
+     * tells all players exactly why.
+     *
+     * @param cause the event that triggered the recalculation, used for the message shown to the players
+     */
+    fun updateVoiceChatState(cause: VoiceChatUpdateCause? = null) {
+        if (phase == GamePhase.FINISHED) return
+        val oldReason = voiceChatDisableReason
+        val newReason = computeVoiceChatDisableReason(cause)
+        if (oldReason == newReason) return
+        voiceChatDisableReason = newReason
+
+        logger.info("Voice chat state changed: $oldReason -> $newReason (cause: $cause)")
+
+        // availability of the voice chat plugin itself is not something players need to be told about
+        if (oldReason === VoiceChatDisableReason.NotAvailable || newReason === VoiceChatDisableReason.NotAvailable) return
+
+        val message = when {
+            newReason == null -> voiceChatEnabledMessage(cause)
+            oldReason == null -> voiceChatDisabledMessage("game.voicechat.disabled", newReason)
+            else -> voiceChatDisabledMessage("game.voicechat.still_disabled", newReason)
+        }
+        sendChatMessage(message)
+    }
+
+    private fun voiceChatEnabledMessage(cause: VoiceChatUpdateCause?): Component {
+        val key = when (cause) {
+            is VoiceChatUpdateCause.PlayerLeft -> "game.voicechat.enabled.player_left"
+            is VoiceChatUpdateCause.BotLeft -> "game.voicechat.enabled.bot_left"
+            is VoiceChatUpdateCause.VoiceChatConnected -> "game.voicechat.enabled.voice_chat_connected"
+            else -> "game.voicechat.enabled"
+        }
+        return textComponent {
+            translatable(key) {
+                args { string("player", cause?.player?.name ?: "") }
+            }
+        }
+    }
+
+    private fun voiceChatDisabledMessage(prefix: String, reason: VoiceChatDisableReason): Component {
+        val suffix = when (reason) {
+            is VoiceChatDisableReason.BotInGame -> "bot"
+            is VoiceChatDisableReason.PlayerWithoutVoiceChat -> "no_voice_chat"
+            VoiceChatDisableReason.NotAvailable -> "not_available"
+        }
+        return textComponent {
+            translatable("$prefix.$suffix") {
+                args { string("player", reason.player?.name ?: "") }
+            }
+        }
+    }
+
+    /**
+     * Returns why voice chat should be disabled, or `null` if it should be enabled.
+     *
+     * If multiple players block voice chat, the current reason is kept if it is still valid (to avoid spamming
+     * messages), otherwise the player of [cause] is preferred, so the message matches what just happened.
+     */
+    private fun computeVoiceChatDisableReason(cause: VoiceChatUpdateCause?): VoiceChatDisableReason? {
+        if (!AmongUsConstants.VOICE_CHAT_AVAILABLE || !AmongUsVoiceChatPlugin.isInitialized()) {
+            return VoiceChatDisableReason.NotAvailable
+        }
+        val fallbackWithBots = AmongUsConfig.VoiceChat.fallbackToTextChatWithBots
+        val fallback = AmongUsConfig.VoiceChat.fallbackToTextChat
+        if (!fallback && !fallbackWithBots) return null
+
+        val reasons = buildList {
+            for (player in players) {
+                if (player.isBot) {
+                    if (fallbackWithBots) add(VoiceChatDisableReason.BotInGame(player))
+                } else if (fallback && player.uuid !in voiceChatToleratedPlayers && !hasConnectedVoiceChat(player)) {
+                    add(VoiceChatDisableReason.PlayerWithoutVoiceChat(player))
+                }
+            }
+        }
+        val current = voiceChatDisableReason
+        if (current != null && current in reasons) return current
+        return reasons.firstOrNull { it.player === cause?.player } ?: reasons.firstOrNull()
+    }
+
+    private fun hasConnectedVoiceChat(player: AmongUsPlayer): Boolean =
+        player.internal.voiceChatConnection?.isConnected == true
 
     companion object {
         val MAX_DISCONNECT_TIME = 30.seconds
