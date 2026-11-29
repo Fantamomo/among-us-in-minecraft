@@ -1,11 +1,16 @@
 package com.fantamomo.mc.amongus.listeners
 
 import com.fantamomo.mc.amongus.AmongUs
+import com.fantamomo.mc.amongus.AmongUsConstants
+import com.fantamomo.mc.amongus.data.AmongUsConfig
+import com.fantamomo.mc.amongus.integration.voicechat.AmongUsVoiceChatPlugin
 import com.fantamomo.mc.amongus.player.LastPlayerLocationManager
 import com.fantamomo.mc.amongus.util.internal.MorphSkinManager
+import de.maxhenkel.voicechat.api.BukkitVoicechatService
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.server.ServerLoadEvent
+import org.bukkit.event.server.ServiceRegisterEvent
 
 object ServerListener : Listener {
 
@@ -39,5 +44,24 @@ object ServerListener : Listener {
             LastPlayerLocationManager.load()
         }
         MorphSkinManager.init()
+    }
+
+    @EventHandler
+    fun onServiceRegister(event: ServiceRegisterEvent) {
+        val service = event.provider.provider as? BukkitVoicechatService ?: return
+        if (AmongUsConfig.VoiceChat.enabled) {
+            if (AmongUsConstants.VOICE_CHAT_AVAILABLE) {
+                try {
+                    service.registerPlugin(AmongUsVoiceChatPlugin)
+                } catch (e: Exception) {
+                    AmongUs.slF4JLogger.error("An error occurred while trying to register the Among Us voice chat plugin, voice chat support may not be available", e)
+                }
+            } else {
+                AmongUs.slF4JLogger.warn("Voice chat is enabled but not available, please download the Voice Chat plugin and install it or set 'voice-chat.enabled' to 'false' in the config")
+            }
+        } else if (AmongUsConstants.VOICE_CHAT_AVAILABLE && !AmongUsConfig.VoiceChat.ignoreVoiceChatInstallation) {
+            AmongUs.slF4JLogger.warn("It seams like the voice chat plugin is installed, but not enabled in the among us config, please enable it in the config, so that we can restrict voice chat usage.")
+            AmongUs.slF4JLogger.warn("You can hide this message by setting 'voice-chat.ignore-voice-chat-installation' to 'true' in the config.")
+        }
     }
 }
