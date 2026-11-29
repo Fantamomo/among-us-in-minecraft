@@ -15,5 +15,5 @@ dependencies:
   server:
     voicechat:
       join-classpath: true
-      load: BEFORE
+      load: AFTER
       required: false
