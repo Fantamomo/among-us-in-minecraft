@@ -2,6 +2,7 @@ package com.fantamomo.mc.amongus.integration.voicechat
 
 import com.fantamomo.mc.adventure.text.translatable
 import com.fantamomo.mc.amongus.data.AmongUsConfig
+import com.fantamomo.mc.amongus.game.GameManager
 import com.fantamomo.mc.amongus.game.GamePhase
 import com.fantamomo.mc.amongus.player.AmongUsPlayer
 import com.fantamomo.mc.amongus.player.PlayerManager
@@ -153,10 +154,12 @@ object VoiceChatEventListener {
     }
 
     /**
-     * This is more a fallback, then a real solution,
-     * because we cancel the onMicrophone event and send it out directly.
+     * This is only used for sound packets from players outside the game.
      */
     fun onEntitySound(event: EntitySoundPacketEvent) {
+        // no games running, no need to process
+        if (GameManager.getGames().isEmpty()) return
+
         val receiverConnection = event.receiverConnection ?: return
         val receiver = receiverConnection.player.player as? Player ?: return
         val amongUsReceiver = PlayerManager.getPlayer(receiver)
