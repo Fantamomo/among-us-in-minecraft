@@ -17,8 +17,9 @@ object AmongUsConfig {
         }
     }
 
+    @Suppress("UnusedExpression")
     fun init() {
-        listOf(MsgCommandBlocker, MorphBlender, Roles, Modifications, GameCreation)
+        MsgCommandBlocker; MorphBlender; Roles; Modifications; GameCreation; VoiceChat
     }
 
     object MsgCommandBlocker : ConfigSection("msg-command-blocker") {
@@ -78,6 +79,24 @@ object AmongUsConfig {
         val onlyAdmins = section.getBoolean("only-admins", false)
         val adminIgnoreBotsLimit = section.getBoolean("admin-ignore-bots-limit", false)
         val maxBotsPerGame = section.getInt("max-bots-per-game", 5)
+    }
+
+    object VoiceChat : ConfigSection("voice-chat") {
+        val enabled = section.getBoolean("enabled", false)
+        val ignoreVoiceChatInstallation = section.getBoolean("ignore-voice-chat-installation", false)
+
+        val inGameEnabled = section.getBoolean("in-game-enabled", true)
+        val inGameDistance = section.getDouble("in-game-distance", 10.0)
+        val inGameIgnoreWalls = section.getBoolean("in-game-ignore-walls", false)
+
+        val lobbyEnabled = section.getBoolean("lobby-enabled", true)
+        val meetingEnabled = section.getBoolean("meeting-enabled", true)
+
+        val deadPlayersEnabled = section.getBoolean("dead-players-enabled", true)
+        val deadPlayersCanHearAlive = section.getBoolean("dead-players-can-hear-alive", true)
+
+        val requireMod = section.getBoolean("require-mod", false)
+        val fallbackToTextChat = section.getBoolean("fallback-to-text-chat", false)
     }
 
     val animateScoreboard = config.getBoolean("animate-scoreboard", true)
