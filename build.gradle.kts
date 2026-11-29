@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "com.fantamomo.mc"
-version = "2.6-SNAPSHOT"
+version = "2.7-SNAPSHOT"
 
 repositories {
     mavenCentral()
@@ -20,6 +20,9 @@ repositories {
     }
     maven("https://maven.maxhenkel.de/repository/public") {
         name = "maxhenkel-repo"
+    }
+    maven("https://api.modrinth.com/maven/") {
+        name = "modrinth-repo"
     }
     github(repo = "brigadier-interception")
     github(repo = "kotlin-adventure")
@@ -50,7 +53,11 @@ dependencies {
     implementation("ai.koog:koog-agents-jvm:1.3.0")
     implementation("ai.koog:prompt-executor-openrouter-client:1.3.0")
 
-    api("de.maxhenkel.voicechat:voicechat-api:2.6.27")
+    // this is the public api from https://maven.maxhenkel.de/repository/public
+    compileOnly("de.maxhenkel.voicechat:voicechat-api:2.6.27")
+    // this is the internal api from https://api.modrinth.com/maven/
+    // we need this to access the interal classes and apis from the plugin
+    compileOnly("maven.modrinth:simple-voice-chat:bukkit-2.6.27")
 
     testImplementation(kotlin("test"))
 
@@ -137,6 +144,7 @@ val liteJar = tasks.register<com.github.jengelman.gradle.plugins.shadow.tasks.Sh
     exclude("org/jetbrains/kotlinx/**")
     exclude("org/mineskin/**")
     exclude("ai/koog/**")
+    exclude("de/maxhenkel/**")
 
     // Internal project dependencies (com.fantamomo.mc) are currently published via GitHub Packages
     // and require authentication using a GitHub token.
@@ -165,6 +173,7 @@ val standaloneJar = tasks.register<com.github.jengelman.gradle.plugins.shadow.ta
 
     duplicatesStrategy = DuplicatesStrategy.INCLUDE
     mergeServiceFiles()
+    exclude("de/maxhenkel/**")
 
     from(sourceSets.main.get().output)
     configurations = listOf(project.configurations.runtimeClasspath.get())
