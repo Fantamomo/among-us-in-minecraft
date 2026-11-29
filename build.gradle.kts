@@ -18,6 +18,9 @@ repositories {
     maven("https://repo.inventivetalent.org/repository/public/") {
         name = "inventive-repo"
     }
+    maven("https://maven.maxhenkel.de/repository/public") {
+        name = "maxhenkel-repo"
+    }
     github(repo = "brigadier-interception")
     github(repo = "kotlin-adventure")
     github(repo = "brigadier-kt")
@@ -47,6 +50,7 @@ dependencies {
     implementation("ai.koog:koog-agents-jvm:1.3.0")
     implementation("ai.koog:prompt-executor-openrouter-client:1.3.0")
 
+    api("de.maxhenkel.voicechat:voicechat-api:2.6.27")
 
     testImplementation(kotlin("test"))
 
