@@ -11,3 +11,9 @@ bootstrapper: com.fantamomo.mc.amongus.AmongUsBootstrapper
 loader: com.fantamomo.mc.amongus.AmongUsPluginLoader
 website: https://docs.among-us-in-minecraft.fantamomo.com
 description: A plugin for playing Among Us in Minecraft
+dependencies:
+  server:
+    voicechat:
+      join-classpath: true
+      load: BEFORE
+      required: false
