@@ -9,6 +9,7 @@ import com.fantamomo.mc.amongus.data.AmongUsConfig
 import com.fantamomo.mc.amongus.data.AmongUsDebug.DebugValues
 import com.fantamomo.mc.amongus.data.AmongUsSecrets
 import com.fantamomo.mc.amongus.game.GameManager
+import com.fantamomo.mc.amongus.integration.voicechat.AmongUsVoiceChatPlugin
 import com.fantamomo.mc.amongus.languages.LanguageManager
 import com.fantamomo.mc.amongus.listeners.Listeners
 import com.fantamomo.mc.amongus.manager.EntityManager
@@ -23,12 +24,14 @@ import com.fantamomo.mc.amongus.role.SupportBotsRole
 import com.fantamomo.mc.amongus.statistics.StatisticsManager
 import com.fantamomo.mc.amongus.util.*
 import com.fantamomo.mc.amongus.util.log.ActionLogManager
+import de.maxhenkel.voicechat.api.BukkitVoicechatService
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import org.bukkit.plugin.java.JavaPlugin
+
 
 /**
  * An object that serves as the main entry point for the AmongUs plugin.
@@ -123,6 +126,26 @@ object AmongUs : JavaPlugin() {
             if (notSupportBots.isNotEmpty()) {
                 slF4JLogger.warn("The following roles do not have bot support: ${notSupportBots.joinToString { it.id }}")
             }
+        }
+
+        if (AmongUsConfig.VoiceChat.enabled) {
+            if (AmongUsConstants.VOICE_CHAT_AVAILABLE) {
+                try {
+                    val service = server.servicesManager.load(BukkitVoicechatService::class.java)
+                    if (service != null) {
+                        service.registerPlugin(AmongUsVoiceChatPlugin)
+                    } else {
+                        slF4JLogger.error("Voice chat seams to be available but no service was found for it, please contact the plugin author")
+                    }
+                } catch (e: Exception) {
+                    slF4JLogger.error("An error occurred while trying to register the Among Us voice chat plugin, voice chat support may not be available", e)
+                }
+            } else {
+                slF4JLogger.warn("Voice chat is enabled but not available, please download the Voice Chat plugin and install it or set 'voice-chat.enabled' to 'false' in the config")
+            }
+        } else if (AmongUsConstants.VOICE_CHAT_AVAILABLE && !AmongUsConfig.VoiceChat.ignoreVoiceChatInstallation) {
+            slF4JLogger.warn("It seams like the voice chat plugin is installed, but not enabled in the among us config, please enable it in the config, so that we can restrict voice chat usage.")
+            slF4JLogger.warn("You can hide this message by setting 'voice-chat.ignore-voice-chat-installation' to 'true' in the config.")
         }
 
         AmongUs.lifecycleManager.registerEventHandler(LifecycleEvents.COMMANDS) {
