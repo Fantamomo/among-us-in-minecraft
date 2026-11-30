@@ -4,6 +4,12 @@ import com.fantamomo.mc.amongus.data.AmongUsConfig
 import de.maxhenkel.voicechat.api.VoicechatServerApi
 import de.maxhenkel.voicechat.api.VolumeCategory
 
+/**
+ * When [AmongUsConfig.VoiceChat.useVoiceChatCategories] is enabled,
+ * we send player audio to VoiceChat in different categories.
+ *
+ * That allows players to control the volume of different categories separately.
+ */
 enum class VoiceChatVolumeCategory(
     val id: String,
     val displayName: String,

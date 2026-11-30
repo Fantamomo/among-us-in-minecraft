@@ -272,10 +272,17 @@ object VoiceChatEventListener {
 
     fun onLeaveGroup(event: LeaveGroupEvent) = onGroupEvent(event)
 
+    /**
+     * We block the following group events:
+     * - [CreateGroupEvent]
+     * - [JoinGroupEvent]
+     * - [LeaveGroupEvent]
+     */
     private fun onGroupEvent(event: GroupEvent) {
         val connection = event.connection ?: return
         val player = connection.player.player as? Player ?: return
         val amongUsPlayer = PlayerManager.getPlayer(player) ?: return
+        // if this change is caused by us, we don't want to block it
         if (amongUsPlayer.game.voiceChatGroupChanges) return
         event.cancel()
         amongUsPlayer.audience.sendComponent {
