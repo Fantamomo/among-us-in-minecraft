@@ -15,6 +15,17 @@ import de.maxhenkel.voicechat.plugins.impl.VolumeCategoryImpl
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
+/**
+ * The implementation of [VoicechatPlugin] to interact with the voice chat plugin.
+ *
+ * This class is only loaded if [com.fantamomo.mc.amongus.AmongUsConstants.VOICE_CHAT_AVAILABLE] is `true`.
+ *
+ * **Warning: Accessing this class when [com.fantamomo.mc.amongus.AmongUsConstants.VOICE_CHAT_AVAILABLE] is `false`
+ * might lead to a [ClassNotFoundException]
+ *
+ * @author Fantamomo
+ * @since 2.7-SNAPSHOT
+ */
 object AmongUsVoiceChatPlugin : VoicechatPlugin {
     private val logger: Logger = LoggerFactory.getLogger(AmongUsVoiceChatPlugin::class.java)
 

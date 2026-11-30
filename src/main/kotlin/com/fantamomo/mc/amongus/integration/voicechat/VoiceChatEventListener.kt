@@ -15,6 +15,12 @@ import org.bukkit.entity.Player
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
+/**
+ * The class which listens on all events that are related to us.
+ *
+ * @author Fantamomo
+ * @since 2.7-SNAPSHOT
+ */
 object VoiceChatEventListener {
     private val logger: Logger = LoggerFactory.getLogger(VoiceChatEventListener::class.java)
 

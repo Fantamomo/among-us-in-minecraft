@@ -9,6 +9,9 @@ import de.maxhenkel.voicechat.api.VolumeCategory
  * we send player audio to VoiceChat in different categories.
  *
  * That allows players to control the volume of different categories separately.
+ *
+ * @author Fantamomo
+ * @since 2.7-SNAPSHOT
  */
 enum class VoiceChatVolumeCategory(
     val id: String,
