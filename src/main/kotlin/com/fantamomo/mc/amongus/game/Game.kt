@@ -102,6 +102,7 @@ class Game(
             "world" to world.name,
             "max_players" to maxPlayers.toString(),
             "code" to code,
+            "name" to name,
             "plugin" to mapOf(
                 "version" to AmongUs.pluginMeta.version,
                 "in_development" to AmongUsConstants.IN_DEVELOPMENT,
@@ -609,7 +610,7 @@ class Game(
     internal fun startGame() {
         if (phase != GamePhase.REVEALING_ROLES) return
         phase = GamePhase.RUNNING
-        actionLog.add(GameActionElements.Start)
+        actionLog.add(GameActionElements.Start(useVoiceChat = voiceChatEnabled))
         logger.info("Game started")
 
         chatManager.clearChatHistory()
