@@ -33,11 +33,11 @@ object VoiceChatEventListener {
         registration.registerEvent(LeaveGroupEvent::class.java, this::onLeaveGroup, 500)
     }
 
-    fun onVoicechatServerStarted(event: VoicechatServerStartedEvent) {
+    private fun onVoicechatServerStarted(event: VoicechatServerStartedEvent) {
         AmongUsVoiceChatPlugin.registerVolumeCategory()
     }
 
-    fun onMicrophone(event: MicrophonePacketEvent) {
+    private fun onMicrophone(event: MicrophonePacketEvent) {
         val senderConnection = event.senderConnection ?: return
         val senderPlayer = senderConnection.player.player as? Player ?: return
         val sender = PlayerManager.getPlayer(senderPlayer) ?: return
@@ -162,7 +162,7 @@ object VoiceChatEventListener {
     /**
      * This is only used for sound packets from players outside the game.
      */
-    fun onEntitySound(event: EntitySoundPacketEvent) {
+    private fun onEntitySound(event: EntitySoundPacketEvent) {
         // no games running, no need to process
         if (GameManager.getGames().isEmpty()) return
 
@@ -272,11 +272,11 @@ object VoiceChatEventListener {
         }
     }
 
-    fun onCreateGroup(event: CreateGroupEvent) = onGroupEvent(event)
+    private fun onCreateGroup(event: CreateGroupEvent) = onGroupEvent(event)
 
-    fun onJoinGroup(event: JoinGroupEvent) = onGroupEvent(event)
+    private fun onJoinGroup(event: JoinGroupEvent) = onGroupEvent(event)
 
-    fun onLeaveGroup(event: LeaveGroupEvent) = onGroupEvent(event)
+    private fun onLeaveGroup(event: LeaveGroupEvent) = onGroupEvent(event)
 
     /**
      * We block the following group events:
