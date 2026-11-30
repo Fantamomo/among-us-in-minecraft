@@ -81,12 +81,14 @@ class Game(
 
     val uuid: Uuid = Uuid.random()
     val code: String = createRandomCode()
-    val name: String = GameNameGenerator.generate(GameManager.getGames().map { it.name })
+    // see the second init block to figure out why 13
+    val name: String = GameNameGenerator.generate(GameManager.getGames().map { it.name }, maxLength = 13)
 
     val logger = ComponentLogger.logger("Among Us: $code")
 
     val navGraph: NavGraph
 
+    // first init block
     init {
         require(area.isValid()) { "Area ${area.name} is not valid" }
         this.area = area.withWorld(world)
@@ -189,19 +191,34 @@ class Game(
     var voiceChatGroup: Group? = null
         private set
 
+    /**
+     * When we do a change to players, we warp the line who does the change in a `try-finally`
+     * and set this to `true` before the change and `false` after the change.
+     *
+     * This allows the [com.fantamomo.mc.amongus.integration.voicechat.VoiceChatEventListener] to figure out
+     * if the change was done by us or not.
+     */
     var voiceChatGroupChanges: Boolean = false
         private set
 
+    // second init block
     init {
         navGraph = NavGraphBuilder(this).build()
         if (voiceChatEnabled) {
             voiceChatGroup = AmongUsVoiceChatPlugin.getVoiceChatApi()
                 .groupBuilder()
+                // set to this game uuid
                 .setId(uuid.toJavaUuid())
-                .setName("AU: $name")
+                // the maximum group name length is 16, that is the reason we limit the name length to 13,
+                // so there is still place for the "AU " or "AU: " prefix
+                .setName(if (name.length == 13) "AU $name" else "AU: $name")
+                // mark it as hidden, so that it is not visible in the voice chat group list
                 .setHidden(true)
+                // a random password of 16 characters
                 .setPassword(generatePassword())
+                // mark it as persistent, so that it is not deleted when the last player leaves
                 .setPersistent(true)
+                // the type is isolated, but it is irrelevant because we use our own system of how we send voice
                 .setType(Group.Type.ISOLATED)
                 .build()
         }
