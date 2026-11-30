@@ -48,6 +48,15 @@ object ServerListener : Listener {
 
     @EventHandler
     fun onServiceRegister(event: ServiceRegisterEvent) {
+        // to interact with Simple Voice Chat, we need to register our Among Us voice chat plugin,
+        // if we would follow the instructions in the Simple Voice Chat documentation,
+        // we would access the BukkitVoicechatService in onEnable in our plugin.
+        // The problem is that it doesn't matter, where or how we look for BukkitVoicechatService
+        // we are always to late or early, so instead of hopping to find the right time,
+        // we wait for the ServiceRegisterEvent to be fired (which fires when a service is registered)
+        // look if it is BukkitVoicechatService and if it is, register our Among Us voice chat plugin
+        // the downside is that we do not log if the voice chat plugin is available but we missed the registration
+        // or something else went wrong, because we can not be sure that the registration might happen later
         val service = event.provider.provider as? BukkitVoicechatService ?: return
         if (AmongUsConfig.VoiceChat.enabled) {
             if (AmongUsConstants.VOICE_CHAT_AVAILABLE) {
