@@ -4,10 +4,7 @@ import com.fantamomo.mc.adventure.text.translatable
 import com.fantamomo.mc.amongus.data.AmongUsConfig
 import com.fantamomo.mc.amongus.game.GameManager
 import com.fantamomo.mc.amongus.game.GamePhase
-import com.fantamomo.mc.amongus.player.AmongUsPlayer
-import com.fantamomo.mc.amongus.player.PlayerManager
-import com.fantamomo.mc.amongus.player.isAlive
-import com.fantamomo.mc.amongus.player.isBot
+import com.fantamomo.mc.amongus.player.*
 import com.fantamomo.mc.amongus.util.sendComponent
 import de.maxhenkel.voicechat.api.VoicechatConnection
 import de.maxhenkel.voicechat.api.events.*
@@ -31,6 +28,21 @@ object VoiceChatEventListener {
         registration.registerEvent(CreateGroupEvent::class.java, this::onCreateGroup, 500)
         registration.registerEvent(JoinGroupEvent::class.java, this::onJoinGroup, 500)
         registration.registerEvent(LeaveGroupEvent::class.java, this::onLeaveGroup, 500)
+        registration.registerEvent(PlayerConnectedEvent::class.java, this::onPlayerConnected, 500)
+        registration.registerEvent(PlayerDisconnectedEvent::class.java, this::onPlayerDisconnected, 500)
+    }
+
+    private fun onPlayerConnected(event: PlayerConnectedEvent) {
+        val connection = event.connection ?: return
+        val player = connection.player.player as? Player ?: return
+        val amongUsPlayer = PlayerManager.getPlayer(player) ?: return
+        amongUsPlayer.game.onVoiceChatConnectionChanged(amongUsPlayer, true)
+    }
+
+    private fun onPlayerDisconnected(event: PlayerDisconnectedEvent) {
+        val player = event.playerUuid ?: return
+        val amongUsPlayer = PlayerManager.getPlayer(player)?.humanOrNull ?: return
+        amongUsPlayer.game.onVoiceChatConnectionChanged(amongUsPlayer, false)
     }
 
     private fun onVoicechatServerStarted(event: VoicechatServerStartedEvent) {
