@@ -12,7 +12,11 @@ import java.util.*
 
 object GameActionElements {
 
-    val Start = IdActionElement("game_start")
+    class Start(val useVoiceChat: Boolean) : IdActionElement("game_start") {
+        override fun toJson(): JsonElement = buildJsonObject {
+            put("use_voice_chat", useVoiceChat)
+        }
+    }
 
     val End = IdActionElement("game_end")
 

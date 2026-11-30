@@ -5,6 +5,7 @@ import com.fantamomo.mc.amongus.game.Game
 import com.fantamomo.mc.amongus.player.bot.BotController
 import com.fantamomo.mc.amongus.player.bot.BotMemory
 import com.fantamomo.mc.amongus.player.bot.BotName
+import de.maxhenkel.voicechat.api.VoicechatConnection
 import net.kyori.adventure.audience.Audience
 import org.bukkit.Location
 import org.bukkit.inventory.meta.trim.ArmorTrim
@@ -43,6 +44,8 @@ class BotAmongUsPlayer internal constructor(
 
     override val realLocation: Location
         get() = controller.entity.location
+
+    override val voiceChatConnection: VoicechatConnection? get() = null
 
     override fun canSee(other: AmongUsPlayer): Boolean = super.canSee(other) && other !in hiddenPlayers
 

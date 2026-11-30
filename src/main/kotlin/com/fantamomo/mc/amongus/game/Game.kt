@@ -14,6 +14,8 @@ import com.fantamomo.mc.amongus.ai.MeetingAiService
 import com.fantamomo.mc.amongus.area.GameArea
 import com.fantamomo.mc.amongus.data.AmongUsConfig
 import com.fantamomo.mc.amongus.data.AmongUsDebug
+import com.fantamomo.mc.amongus.integration.voicechat.AmongUsVoiceChatPlugin
+import com.fantamomo.mc.amongus.integration.voicechat.VoiceChatProximityChecker
 import com.fantamomo.mc.amongus.languages.component
 import com.fantamomo.mc.amongus.languages.string
 import com.fantamomo.mc.amongus.manager.*
@@ -30,8 +32,7 @@ import com.fantamomo.mc.amongus.sabotage.SabotageManager
 import com.fantamomo.mc.amongus.settings.Settings
 import com.fantamomo.mc.amongus.settings.SettingsKey
 import com.fantamomo.mc.amongus.task.TaskManager
-import com.fantamomo.mc.amongus.util.BotsJoinMessages
-import com.fantamomo.mc.amongus.util.TickContext
+import com.fantamomo.mc.amongus.util.*
 import com.fantamomo.mc.amongus.util.audience.ListAudience
 import com.fantamomo.mc.amongus.util.coroutines.ServerThread
 import com.fantamomo.mc.amongus.util.internal.NMS
@@ -40,8 +41,7 @@ import com.fantamomo.mc.amongus.util.log.ActionLogManager
 import com.fantamomo.mc.amongus.util.log.ActionLogUploader
 import com.fantamomo.mc.amongus.util.log.elements.GameActionElements
 import com.fantamomo.mc.amongus.util.log.elements.PlayerActionElements
-import com.fantamomo.mc.amongus.util.sendComponent
-import com.fantamomo.mc.amongus.util.toSmartString
+import de.maxhenkel.voicechat.api.Group
 import kotlinx.coroutines.*
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.JoinConfiguration
@@ -61,6 +61,7 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
+import kotlin.uuid.toJavaUuid
 import kotlin.uuid.toKotlinUuid
 
 /**
@@ -80,15 +81,18 @@ class Game(
 
     val uuid: Uuid = Uuid.random()
     val code: String = createRandomCode()
+    // see the second init block to figure out why 13
+    val name: String = GameNameGenerator.generate(GameManager.getGames().map { it.name }, maxLength = 13)
 
     val logger = ComponentLogger.logger("Among Us: $code")
 
     val navGraph: NavGraph
 
+    // first init block
     init {
         require(area.isValid()) { "Area ${area.name} is not valid" }
         this.area = area.withWorld(world)
-        logger.info("Game created with area ${area.name} in world ${world.name}")
+        logger.info("Game (id: $uuid, name: $name) created with area ${area.name} in world ${world.name}")
     }
 
     val actionLog = ActionLog(
@@ -98,6 +102,7 @@ class Game(
             "world" to world.name,
             "max_players" to maxPlayers.toString(),
             "code" to code,
+            "name" to name,
             "plugin" to mapOf(
                 "version" to AmongUs.pluginMeta.version,
                 "in_development" to AmongUsConstants.IN_DEVELOPMENT,
@@ -168,8 +173,56 @@ class Game(
     private var botHasJoined = false
     private var lobbyChatAiServiceDownWarningSend = false
 
+    /**
+     * Players whose voice chat disconnected during a running game while
+     * [AmongUsConfig.VoiceChat.inGameDisconnectBehavior] is [AmongUsConfig.VoiceChat.DisconnectBehavior.CONTINUE].
+     * They are ignored by the fallback check until they reconnect or leave.
+     */
+    private val voiceChatToleratedPlayers: MutableSet<UUID> = mutableSetOf()
+
+    /**
+     * Why voice chat is currently disabled, or `null` if it is enabled.
+     */
+    var voiceChatDisableReason: VoiceChatDisableReason? = computeVoiceChatDisableReason(null)
+        private set
+
+    val voiceChatEnabled: Boolean
+        get() = voiceChatDisableReason == null
+
+    var voiceChatGroup: Group? = null
+        private set
+
+    /**
+     * When we do a change to players, we warp the line who does the change in a `try-finally`
+     * and set this to `true` before the change and `false` after the change.
+     *
+     * This allows the [com.fantamomo.mc.amongus.integration.voicechat.VoiceChatEventListener] to figure out
+     * if the change was done by us or not.
+     */
+    var voiceChatGroupChanges: Boolean = false
+        private set
+
+    // second init block
     init {
         navGraph = NavGraphBuilder(this).build()
+        if (voiceChatEnabled) {
+            voiceChatGroup = AmongUsVoiceChatPlugin.getVoiceChatApi()
+                .groupBuilder()
+                // set to this game uuid
+                .setId(uuid.toJavaUuid())
+                // the maximum group name length is 16, that is the reason we limit the name length to 13,
+                // so there is still place for the "AU " or "AU: " prefix
+                .setName(if (name.length == 13) "AU $name" else "AU: $name")
+                // mark it as hidden, so that it is not visible in the voice chat group list
+                .setHidden(true)
+                // a random password of 16 characters
+                .setPassword(generatePassword())
+                // mark it as persistent, so that it is not deleted when the last player leaves
+                .setPersistent(true)
+                // the type is isolated, but it is irrelevant because we use our own system of how we send voice
+                .setType(Group.Type.ISOLATED)
+                .build()
+        }
     }
 
     fun addPlayer(player: Player, ignoreBanned: Boolean = false): Boolean {
@@ -177,6 +230,15 @@ class Game(
         if (players.size >= maxPlayers) return false
         if (!ignoreBanned && player.uniqueId in bannedPlayers) return false
         if (PlayerManager.exists(player.uniqueId)) return false
+        if (AmongUsConstants.VOICE_CHAT_AVAILABLE &&
+            AmongUsVoiceChatPlugin.isInitialized() &&
+            AmongUsConfig.VoiceChat.requireMod &&
+            AmongUsVoiceChatPlugin.getVoiceChatApi().getConnectionOf(player.uniqueId)?.isConnected != true
+        ) {
+            // long expression, but it only checks if the player has the voice chat mod and if it is required
+            // and the player hasn't the mod, we return false
+            return false
+        }
         val newPlayer = PlayerManager.joinGame(player, this)
         scoreboardManager.addLobbyPlayer(newPlayer)
         actionLog.add(PlayerActionElements.PlayerJoin(player.uniqueId, AmongUsPlayerType.HUMAN))
@@ -184,6 +246,20 @@ class Game(
         lobbyItemManger.addPlayer(newPlayer)
         audiences.forEach { it.setDirty() }
         logger.info("Adding player: ${player.name}")
+        updateVoiceChatState(VoiceChatUpdateCause.PlayerJoined(newPlayer))
+        if (AmongUsConstants.VOICE_CHAT_AVAILABLE &&
+            AmongUsVoiceChatPlugin.isInitialized()
+        ) {
+            try {
+                voiceChatGroupChanges = true
+                newPlayer.voiceChatConnection?.group = voiceChatGroup
+            } finally {
+                voiceChatGroupChanges = false
+            }
+            if (AmongUsConfig.VoiceChat.useVoiceChatCategories) {
+                AmongUsVoiceChatPlugin.sendCategoriesToPlayer(newPlayer)
+            }
+        }
         return true
     }
 
@@ -199,6 +275,7 @@ class Game(
         }
         botHasJoined = true
         actionLog.add(PlayerActionElements.PlayerJoin(bot.uuid, AmongUsPlayerType.BOT))
+        updateVoiceChatState(VoiceChatUpdateCause.BotJoined(bot))
         AmongUs.scope.launch {
             delay((10..500).random().milliseconds)
             val message = BotsJoinMessages.getRandomMessage(bot)
@@ -238,11 +315,36 @@ class Game(
             waypointManager.removePlayer(player)
             actionBarManager.removeAll(player)
             scoreboardManager.removePlayer(player)
+            if (AmongUsConstants.VOICE_CHAT_AVAILABLE &&
+                AmongUsVoiceChatPlugin.isInitialized()
+            ) {
+                val voiceChatConnection = player.voiceChatConnection
+                if (voiceChatConnection != null) {
+                    if (voiceChatConnection.group == voiceChatGroup) {
+                        val oldGroup =
+                            player.previousVoiceChatGroup?.let { AmongUsVoiceChatPlugin.getVoiceChatApi().getGroup(it) }
+                        try {
+                            voiceChatGroupChanges = true
+                            voiceChatConnection.group = oldGroup
+                        } finally {
+                            voiceChatGroupChanges = false
+                        }
+                    }
+                }
+                if (AmongUsConfig.VoiceChat.useVoiceChatCategories) {
+                    AmongUsVoiceChatPlugin.removeCategoriesFromPlayer(player)
+                }
+            }
         }
         sabotageManager.removePlayer(player)
         taskManager.removePlayer(player)
         morphManager.removePlayer(player)
         audiences.forEach { it.setDirty() }
+        voiceChatToleratedPlayers.remove(player.uuid)
+        updateVoiceChatState(
+            if (player.isBot) VoiceChatUpdateCause.BotLeft(player)
+            else VoiceChatUpdateCause.PlayerLeft(player)
+        )
     }
 
     fun tick(tickContext: TickContext) {
@@ -311,6 +413,7 @@ class Game(
         roleManager.tick(tickContext)
         morphManager.tick()
         ghostFormManager.tick()
+        if (voiceChatEnabled) VoiceChatProximityChecker.tick(this, tickContext)
 
         val now = Clock.System.now()
 
@@ -429,6 +532,19 @@ class Game(
         amongUsPlayer.modification?.onStart()
         audiences.forEach { it.setDirty() }
         if (!amongUsPlayer.isAlive()) amongUsPlayer.addGhostImprovements()
+        if (AmongUsConstants.VOICE_CHAT_AVAILABLE &&
+            AmongUsVoiceChatPlugin.isInitialized()
+        ) {
+            try {
+                voiceChatGroupChanges = true
+                amongUsPlayer.voiceChatConnection?.group = voiceChatGroup
+            } finally {
+                voiceChatGroupChanges = false
+            }
+            if (AmongUsConfig.VoiceChat.useVoiceChatCategories) {
+                AmongUsVoiceChatPlugin.sendCategoriesToPlayer(amongUsPlayer)
+            }
+        }
     }
 
     fun sendChatMessage(component: Component) {
@@ -494,7 +610,7 @@ class Game(
     internal fun startGame() {
         if (phase != GamePhase.REVEALING_ROLES) return
         phase = GamePhase.RUNNING
-        actionLog.add(GameActionElements.Start)
+        actionLog.add(GameActionElements.Start(useVoiceChat = voiceChatEnabled))
         logger.info("Game started")
 
         chatManager.clearChatHistory()
@@ -681,6 +797,16 @@ class Game(
         eventManager.onGameStop()
         AdvancementManager.gameEnd(this)
 
+        if (AmongUsConstants.VOICE_CHAT_AVAILABLE && AmongUsVoiceChatPlugin.isInitialized()) {
+            val api = AmongUsVoiceChatPlugin.getVoiceChatApi()
+            try {
+                voiceChatGroupChanges = true
+                api.removeGroup(uuid.toJavaUuid())
+            } finally {
+                voiceChatGroupChanges = false
+            }
+        }
+
         if (AmongUsConfig.AI.generateGameSummary && AiService.isEnabled()) {
             AmongUs.scope.launch {
                 try {
@@ -850,15 +976,144 @@ class Game(
         return true
     }
 
+    /**
+     * Must be called when the voice chat connection of [player] changes (connected / disconnected).
+     *
+     * - In the lobby, the fallback rules are always applied, so voice chat may be disabled or re-enabled.
+     * - While the game is running, [AmongUsConfig.VoiceChat.inGameDisconnectBehavior] decides whether
+     *   a disconnect disables voice chat for everyone or the player is simply ignored until they reconnect.
+     *
+     * All players are informed about the change and its reason.
+     */
+    fun onVoiceChatConnectionChanged(player: HumanAmongUsPlayer, connected: Boolean) {
+        if (player.game !== this || player !in players) return
+        if (phase == GamePhase.FINISHED) return
+
+        if (connected) {
+            val wasTolerated = voiceChatToleratedPlayers.remove(player.uuid)
+            if (wasTolerated && voiceChatEnabled) {
+                sendChatMessage(textComponent {
+                    translatable("game.voicechat.player_reconnected") {
+                        args { string("player", player.name) }
+                    }
+                })
+            }
+            updateVoiceChatState(VoiceChatUpdateCause.VoiceChatConnected(player))
+            return
+        }
+
+        val inLobby = phase == GamePhase.LOBBY || phase == GamePhase.STARTING
+        if (!inLobby && AmongUsConfig.VoiceChat.inGameDisconnectBehavior == AmongUsConfig.VoiceChat.DisconnectBehavior.CONTINUE) {
+            val added = voiceChatToleratedPlayers.add(player.uuid)
+            if (added && voiceChatEnabled) {
+                logger.info("Voice chat of ${player.name} disconnected, continuing voice chat for the other players")
+                sendChatMessage(textComponent {
+                    translatable("game.voicechat.player_disconnected.continue") {
+                        args { string("player", player.name) }
+                    }
+                })
+            }
+            return
+        }
+        updateVoiceChatState(VoiceChatUpdateCause.VoiceChatDisconnected(player))
+    }
+
+    /**
+     * Recalculates whether voice chat is enabled and, if the state (or the reason it is disabled) changed,
+     * tells all players exactly why.
+     *
+     * @param cause the event that triggered the recalculation, used for the message shown to the players
+     */
+    fun updateVoiceChatState(cause: VoiceChatUpdateCause? = null) {
+        if (phase == GamePhase.FINISHED) return
+        val oldReason = voiceChatDisableReason
+        val newReason = computeVoiceChatDisableReason(cause)
+        if (oldReason == newReason) return
+        voiceChatDisableReason = newReason
+
+        logger.info("Voice chat state changed: $oldReason -> $newReason (cause: $cause)")
+
+        // availability of the voice chat plugin itself is not something players need to be told about
+        if (oldReason === VoiceChatDisableReason.NotAvailable || newReason === VoiceChatDisableReason.NotAvailable) return
+
+        val message = when {
+            newReason == null -> voiceChatEnabledMessage(cause)
+            oldReason == null -> voiceChatDisabledMessage("game.voicechat.disabled", newReason)
+            else -> voiceChatDisabledMessage("game.voicechat.still_disabled", newReason)
+        }
+        sendChatMessage(message)
+    }
+
+    private fun voiceChatEnabledMessage(cause: VoiceChatUpdateCause?): Component {
+        val key = when (cause) {
+            is VoiceChatUpdateCause.PlayerLeft -> "game.voicechat.enabled.player_left"
+            is VoiceChatUpdateCause.BotLeft -> "game.voicechat.enabled.bot_left"
+            is VoiceChatUpdateCause.VoiceChatConnected -> "game.voicechat.enabled.voice_chat_connected"
+            else -> "game.voicechat.enabled"
+        }
+        return textComponent {
+            translatable(key) {
+                args { string("player", cause?.player?.name ?: "") }
+            }
+        }
+    }
+
+    private fun voiceChatDisabledMessage(prefix: String, reason: VoiceChatDisableReason): Component {
+        val suffix = when (reason) {
+            is VoiceChatDisableReason.BotInGame -> "bot"
+            is VoiceChatDisableReason.PlayerWithoutVoiceChat -> "no_voice_chat"
+            VoiceChatDisableReason.NotAvailable -> "not_available"
+        }
+        return textComponent {
+            translatable("$prefix.$suffix") {
+                args { string("player", reason.player?.name ?: "") }
+            }
+        }
+    }
+
+    /**
+     * Returns why voice chat should be disabled, or `null` if it should be enabled.
+     *
+     * If multiple players block voice chat, the current reason is kept if it is still valid (to avoid spamming
+     * messages), otherwise the player of [cause] is preferred, so the message matches what just happened.
+     */
+    private fun computeVoiceChatDisableReason(cause: VoiceChatUpdateCause?): VoiceChatDisableReason? {
+        if (!AmongUsConstants.VOICE_CHAT_AVAILABLE || !AmongUsVoiceChatPlugin.isInitialized()) {
+            return VoiceChatDisableReason.NotAvailable
+        }
+        val fallbackWithBots = AmongUsConfig.VoiceChat.fallbackToTextChatWithBots
+        val fallback = AmongUsConfig.VoiceChat.fallbackToTextChat
+        if (!fallback && !fallbackWithBots) return null
+
+        val reasons = buildList {
+            for (player in players) {
+                if (player.isBot) {
+                    if (fallbackWithBots) add(VoiceChatDisableReason.BotInGame(player))
+                } else if (fallback && player.uuid !in voiceChatToleratedPlayers && !hasConnectedVoiceChat(player)) {
+                    add(VoiceChatDisableReason.PlayerWithoutVoiceChat(player))
+                }
+            }
+        }
+        val current = voiceChatDisableReason
+        if (current != null && current in reasons) return current
+        return reasons.firstOrNull { it.player === cause?.player } ?: reasons.firstOrNull()
+    }
+
+    private fun hasConnectedVoiceChat(player: AmongUsPlayer): Boolean =
+        player.internal.voiceChatConnection?.isConnected == true
+
     companion object {
         val MAX_DISCONNECT_TIME = 30.seconds
         const val DEFAULT_MAX_PLAYERS = 16
         const val NEEDED_PLAYERS_FOR_START = 4
         val CODE_CHARS = ('A'..'Z') + ('0'..'9').toList()
         const val CODE_LENGTH = 4
+        private const val PASSWORD_LENGTH = 16
 
         fun validCode(code: String) = code.length == CODE_LENGTH && code.all { it in CODE_CHARS }
 
         private fun createRandomCode(): String = (1..CODE_LENGTH).map { CODE_CHARS.random() }.joinToString("")
+
+        private fun generatePassword(): String = (1..PASSWORD_LENGTH).map { CODE_CHARS.random() }.joinToString("")
     }
 }

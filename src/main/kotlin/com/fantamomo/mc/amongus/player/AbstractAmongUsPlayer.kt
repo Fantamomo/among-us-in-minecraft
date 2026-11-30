@@ -17,6 +17,7 @@ import com.fantamomo.mc.amongus.settings.SettingsKey
 import com.fantamomo.mc.amongus.task.TaskManager
 import com.fantamomo.mc.amongus.util.TickContext
 import com.fantamomo.mc.amongus.util.log.elements.AssignActionElements
+import de.maxhenkel.voicechat.api.VoicechatConnection
 import net.kyori.adventure.audience.Audience
 import org.bukkit.Location
 import org.bukkit.entity.Mannequin
@@ -70,6 +71,7 @@ sealed class AbstractAmongUsPlayer(
     override val tasks: Set<TaskManager.RegisteredTask>
         get() = game.taskManager.get(this)
 
+    @Suppress("PropertyName")
     internal val _abilities: MutableList<AssignedAbility<*, *>> = mutableListOf()
     override val abilities: List<AssignedAbility<*, *>>
         get() = _abilities
@@ -84,6 +86,18 @@ sealed class AbstractAmongUsPlayer(
     override var lastKillTime: Instant? = null
         internal set
     abstract override val audience: Audience
+
+    /**
+     * The returned instance should be retrieved every time it is needed, as it may change and no longer be up-to-date.
+     *
+     * This method will **not** return `null` if [Game.voiceChatEnabled] is `false`.
+     *
+     * On a [BotAmongUsPlayer], it will always return `null`.
+     *
+     * We can declare this property even though it would through an exception if [com.fantamomo.mc.amongus.AmongUsConstants.VOICE_CHAT_AVAILABLE] is `false`,
+     * because [VoicechatConnection] would not be available. But because it is abstract and only a function at runtime, no exception will be thrown.
+     */
+    abstract val voiceChatConnection: VoicechatConnection?
 
 
     // Functions

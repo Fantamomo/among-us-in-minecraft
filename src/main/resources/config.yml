@@ -120,5 +120,111 @@ bots:
   # Set to 0 to disable the limit. (There are only 9 bots in the game, so 0 or any number above 9 is the same as 9)
   max-bots-per-game: 5
 
+voice-chat:
+  # Voice chat integration using Simple Voice Chat:
+  # https://modrinth.com/plugin/simple-voice-chat
+  # https://modrepo.de/minecraft/voicechat/overview
+  #
+  # This integration allows players to communicate using proximity-based voice chat
+  # and applies Among Us-specific voice chat restrictions depending on the game state.
+  #
+  # AI bots are not affected by voice chat and will continue to communicate exclusively through text chat,
+  # even when AI is enabled. No voice recordings or audio data are sent to external servers or recorded.
+  # ActionLogs only record whether voice chat was used during a game, never the audio or its contents.
+
+
+  # Should the Simple Voice Chat integration be enabled?
+  # If enabled, Among Us will register its voice chat plugin and apply the configured voice chat restrictions.
+  # Requires the Simple Voice Chat plugin to be installed and enabled on the server.
+  # If disabled and the voice chat plugin is installed, players with the mod can talk freely to each other without restrictions.
+  enabled: true
+
+  # Should the plugin suppress the warning if Simple Voice Chat is installed but its Among Us integration is disabled?
+  # If false, a warning will be logged to remind you to enable the integration.
+  # If true, the warning will be suppressed.
+  # This setting does not enable or disable Simple Voice Chat itself.
+  ignore-voice-chat-installation: false
+
+  # In-game voice chat settings (outside of meetings).
+  # Should players be able to hear and talk to each other during a game?
+  in-game-enabled: true
+
+  # Maximum distance (in blocks) at which players can hear each other during a game.
+  # Setting this value to 0 means always line of sight and ignore walls is always disabled.
+  in-game-distance: 10.0
+
+  # Should players be able to hear each other through walls and other obstacles?
+  # If false, players must have a direct line of sight to hear each other.
+  in-game-ignore-walls: false
+
+  # Lobby settings.
+  # Should players be able to talk to each other in the lobby?
+  lobby-enabled: true
+
+  # Meeting settings.
+  # Should players be able to talk freely during meetings?
+  # If false, the regular in-game voice chat restrictions (distance and line of sight) apply.
+  # If true, all players can hear each other regardless of distance and obstacles.
+  meeting-enabled: true
+
+  # Dead player settings.
+  # Should dead players be able to use voice chat?
+  # If enabled, dead players can hear and talk to each other regardless of distance and obstacles.
+  dead-players-enabled: true
+
+  # Should dead players also be able to hear living players?
+  # If false, dead players can only hear other dead players.
+  # If true, dead players can also hear living players, subject to the applicable in-game voice chat restrictions.
+  dead-players-can-hear-alive: true
+
+  # Client requirements.
+  # Should players be required to have Simple Voice Chat installed to participate in games?
+  # Players without the mod can still join the server, but cannot participate in games.
+  require-mod: false
+
+  # Should voice chat be disabled for everyone in a game if at least one player does not have Simple Voice Chat installed?
+  # If true, the game falls back to text chat for everyone.
+  # If false, players with the mod can still use voice chat, while players without it may be at a disadvantage.
+  fallback-to-text-chat: true
+
+  # Should voice chat be disabled for everyone in a game if at least one bot is in the game.
+  # If true, the game falls back to text chat for everyone.
+  # If false, players with the mod can still use voice chat, while bots still do not get the voice messages.
+  fallback-to-text-chat-with-bots: false
+
+  # What should happen if a player's voice chat disconnects while a game is running?
+  # Possible values:
+  #   continue - Voice chat stays enabled for everyone else. The disconnected player is ignored
+  #              until they reconnect, even if 'fallback-to-text-chat' is enabled.
+  #   disable  - The 'fallback-to-text-chat' rule applies as usual: if it is enabled,
+  #              voice chat is disabled for everyone until the player reconnects.
+  # In the lobby, the 'fallback-to-text-chat' rule always applies.
+  in-game-disconnect-behavior: continue
+
+  # Volume categories.
+  # Should voices be sorted into separate Simple Voice Chat volume categories?
+  # If true, each player can set the volume of each category on their own in the
+  # Simple Voice Chat "Adjust Volumes" menu (press V). The following categories are added:
+  #   - In game:                 players talking during a game (outside of meetings)
+  #   - Meetings:                players talking during a meeting
+  #   - Dead:                    dead players talking to each other
+  #   - Alive (heard by dead):   living players as heard by dead players
+  # A category is only shown if the matching voice chat setting above is enabled
+  # (e.g. "In game" is hidden if 'in-game-enabled' is false, and "Alive (heard by dead)"
+  # is hidden if 'dead-players-can-hear-alive' is false).
+  # Example: a dead player can turn down "Alive (heard by dead)" to focus on the other dead players.
+  # If false, voices are sent without a category and only the regular voice chat volume applies.
+  use-voice-chat-categories: true
+
+  # Voice chat groups.
+  # Should each game create its own private Simple Voice Chat group?
+  # If true, a private group is created for every game and each player who joins the game is added to it.
+  # This way all players of the game are listed in the voice chat group overlay, including who is currently talking.
+  # Players are removed from their current group when they join a game.
+  # After the game they are added back to their previous group, as long as it still exists.
+  # If false, no groups are created and players stay in their current groups.
+  # But we still only allow voice chat in the restrictions as defined above
+  create-groups: true
+
 # Should we animate the scoreboard?
 animate-scoreboard: true

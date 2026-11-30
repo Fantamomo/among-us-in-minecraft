@@ -5,6 +5,7 @@ import com.fantamomo.mc.adventure.text.args
 import com.fantamomo.mc.adventure.text.textComponent
 import com.fantamomo.mc.adventure.text.translatable
 import com.fantamomo.mc.amongus.AmongUs
+import com.fantamomo.mc.amongus.AmongUsConstants
 import com.fantamomo.mc.amongus.ability.Ability
 import com.fantamomo.mc.amongus.ability.AssignedAbility
 import com.fantamomo.mc.amongus.ability.item.AbilityItem
@@ -14,6 +15,7 @@ import com.fantamomo.mc.amongus.advancement.AssignedAdvancement
 import com.fantamomo.mc.amongus.data.AmongUsDebug
 import com.fantamomo.mc.amongus.game.Game
 import com.fantamomo.mc.amongus.game.GamePhase
+import com.fantamomo.mc.amongus.integration.voicechat.AmongUsVoiceChatPlugin
 import com.fantamomo.mc.amongus.languages.component
 import com.fantamomo.mc.amongus.manager.EntityManager
 import com.fantamomo.mc.amongus.modification.Modification
@@ -26,6 +28,7 @@ import com.fantamomo.mc.amongus.util.TickContext
 import com.fantamomo.mc.amongus.util.audience.OptionalAudience
 import com.fantamomo.mc.amongus.util.internal.Symbol
 import com.fantamomo.mc.amongus.util.log.elements.AssignActionElements
+import de.maxhenkel.voicechat.api.VoicechatConnection
 import io.papermc.paper.datacomponent.item.ResolvableProfile
 import net.kyori.adventure.title.Title
 import net.kyori.adventure.title.TitlePart
@@ -118,6 +121,15 @@ class HumanAmongUsPlayer internal constructor(
         }
     override val realLocation: Location
         get() = player?.location ?: throw IllegalStateException("No location available")
+
+    override val voiceChatConnection: VoicechatConnection?
+        get() {
+            if (!AmongUsConstants.VOICE_CHAT_AVAILABLE) return null
+            if (!AmongUsVoiceChatPlugin.isInitialized()) return null
+            return AmongUsVoiceChatPlugin.getVoiceChatApi().getConnectionOf(uuid)
+        }
+
+    val previousVoiceChatGroup: UUID? = runCatching { voiceChatConnection?.group?.id }.getOrNull()
 
     override fun canSee(other: AmongUsPlayer) = player?.canSee(other.mannequin) == true
     override fun tick(tickContext: TickContext) {

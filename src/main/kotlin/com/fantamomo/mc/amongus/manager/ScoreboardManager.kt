@@ -144,6 +144,7 @@ class ScoreboardManager(private val game: Game) {
 
         private fun renderLobby() {
             renderGameCode()
+            renderGameName()
             renderLobbyInfo()
             renderRecentSettings()
         }
@@ -164,6 +165,20 @@ class ScoreboardManager(private val game: Game) {
                 textComponent {
                     translatable("scoreboard.lobby.code") {
                         args { string("code", game.code) }
+                    }
+                }
+            )
+        }
+
+        private fun renderGameName() {
+            val id = ENTRY_LOBBY_NAME
+            register(id)
+            score(
+                id,
+                SCORE_LOBBY_NAME,
+                textComponent {
+                    translatable("scoreboard.lobby.name") {
+                        args { string("name", game.name) }
                     }
                 }
             )
@@ -750,6 +765,7 @@ class ScoreboardManager(private val game: Game) {
         private const val ENTRY_TASK = "task"
         private const val ENTRY_SPACER = "spacer"
         private const val ENTRY_LOBBY_CODE = "lobby_code"
+        private const val ENTRY_LOBBY_NAME = "lobby_name"
         private const val ENTRY_LOBBY_INFO = "lobby_info"
         private const val ENTRY_LOBBY_SETTING = "lobby_setting"
 
@@ -761,6 +777,7 @@ class ScoreboardManager(private val game: Game) {
         private const val SPACER_ROLE = 600
 
         private const val SCORE_LOBBY_CODE = 1000
+        private const val SCORE_LOBBY_NAME = 950
         private const val SCORE_LOBBY_SPACER_1 = 900
         private const val SCORE_LOBBY_INFO_START = 800
         private const val SCORE_LOBBY_SPACER_2 = 700

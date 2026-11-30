@@ -30,6 +30,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import org.bukkit.plugin.java.JavaPlugin
 
+
 /**
  * An object that serves as the main entry point for the AmongUs plugin.
  * This object extends [JavaPlugin] for integration with the Minecraft server.
