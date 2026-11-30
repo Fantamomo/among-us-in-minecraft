@@ -92,7 +92,7 @@ class Game(
     init {
         require(area.isValid()) { "Area ${area.name} is not valid" }
         this.area = area.withWorld(world)
-        logger.info("Game created with area ${area.name} in world ${world.name}")
+        logger.info("Game (id: $uuid, name: $name) created with area ${area.name} in world ${world.name}")
     }
 
     val actionLog = ActionLog(
