@@ -157,8 +157,9 @@ class HumanAmongUsPlayer internal constructor(
         entity.teleport(to)
     }
 
-    override var color: PlayerColor = persistencePlayerData.color?.takeIf { color -> game.players.none { it.color == color } }
-        ?: game.randomPlayerColor()
+    override var color: PlayerColor =
+        persistencePlayerData.color?.takeIf { color -> game.players.none { it.color == color } }
+            ?: game.randomPlayerColor()
         internal set(value) {
             field = value
             persistencePlayerData.color = value
