@@ -8,6 +8,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.boolean
 import net.kyori.adventure.text.Component
 import org.bukkit.entity.Player
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import java.time.Duration
 import java.util.*
 
@@ -67,6 +69,8 @@ class PlayerHelpPreferences private constructor(
     }
 
     companion object {
+        private val logger: Logger = LoggerFactory.getLogger(PlayerHelpPreferences::class.java)
+
         private const val COOLDOWN_TIME = 10L * 1000L // 10 seconds
 
         private const val PREFIX = "player.help."
@@ -95,6 +99,7 @@ class PlayerHelpPreferences private constructor(
                     try {
                         data.add(PlayerHelpMessage.valueOf(element.content.uppercase()))
                     } catch (e: Exception) {
+                        logger.warn("Failed to resolve PlayerHelpMessage from ${element.content.uppercase()}", e)
                         continue
                     }
                 }
