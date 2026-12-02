@@ -35,26 +35,6 @@ import java.util.jar.Manifest;
 @SuppressWarnings("UnstableApiUsage")
 public class AmongUsPluginLoader implements PluginLoader {
 
-    private String getJarType() {
-        Manifest manifest = null;
-        try {
-            URL url = this.getClass().getClassLoader().getResource("META-INF/MANIFEST.MF");
-            if (url != null) {
-                URLConnection connection = url.openConnection();
-                connection.setUseCaches(false);
-                try (InputStream inputStream = connection.getInputStream()) {
-                    manifest = new Manifest(inputStream);
-                }
-            }
-        } catch (IOException ignore) {
-        }
-        if (manifest == null) {
-            return "unknown";
-        }
-        String value = manifest.getMainAttributes().getValue("Jar-Type");
-        return value == null ? "unknown" : value.toLowerCase();
-    }
-
     @Override
     public void classloader(@NonNull PluginClasspathBuilder classpathBuilder) {
         String jarType = getJarType();
@@ -113,5 +93,25 @@ public class AmongUsPluginLoader implements PluginLoader {
 
         classpathBuilder.addLibrary(centralResolver);
         classpathBuilder.addLibrary(inventiveResolver);
+    }
+
+    private String getJarType() {
+        Manifest manifest = null;
+        try {
+            URL url = this.getClass().getClassLoader().getResource("META-INF/MANIFEST.MF");
+            if (url != null) {
+                URLConnection connection = url.openConnection();
+                connection.setUseCaches(false);
+                try (InputStream inputStream = connection.getInputStream()) {
+                    manifest = new Manifest(inputStream);
+                }
+            }
+        } catch (IOException ignore) {
+        }
+        if (manifest == null) {
+            return "unknown";
+        }
+        String value = manifest.getMainAttributes().getValue("Jar-Type");
+        return value == null ? "unknown" : value.toLowerCase();
     }
 }
