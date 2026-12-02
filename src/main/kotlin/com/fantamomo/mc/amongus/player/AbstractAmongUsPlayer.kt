@@ -154,8 +154,8 @@ sealed class AbstractAmongUsPlayer(
                 this.modification = modification
             }
         }
-        modification?.onGameStart()
         modification?.onStart()
+        modification?.onGameStart()
 
         for (assigned in abilities) {
             for (item in assigned.items) {

@@ -249,8 +249,8 @@ class HumanAmongUsPlayer internal constructor(
                 this.modification = modification
             }
         }
-        modification?.onGameStart()
         modification?.onStart()
+        modification?.onGameStart()
         if (player != null) {
             for (assigned in abilities) {
                 for (item in assigned.items) {
