@@ -269,6 +269,7 @@ val dynamicRepositoryMapping = mapOf(
 
 val generateDependenciesJson =
     tasks.register<GenerateDependenciesJson>("generateDependenciesJson") {
+        description = "Generates a dependencies.json file for the plugin which is read by the plugin loader to load all dependencies."
         coordinates.set(dynamicDependencyCoordinates)
         repositories.set(publicRepositoryUrls)
         repositoryMapping.set(dynamicRepositoryMapping)
