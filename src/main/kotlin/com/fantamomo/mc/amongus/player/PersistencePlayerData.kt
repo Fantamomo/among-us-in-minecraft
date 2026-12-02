@@ -6,6 +6,8 @@ import kotlinx.serialization.json.*
 import net.kyori.adventure.key.Key
 import org.bukkit.inventory.meta.trim.TrimMaterial
 import org.bukkit.inventory.meta.trim.TrimPattern
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import kotlin.uuid.Uuid
 
 class PersistencePlayerData(val uuid: Uuid, private val initData: JsonObject?) {
@@ -26,6 +28,7 @@ class PersistencePlayerData(val uuid: Uuid, private val initData: JsonObject?) {
     private fun <T> create(id: String, loaded: (JsonElement) -> T) = try {
         initData?.get(id)?.let(loaded)
     } catch (e: Exception) {
+        logger.warn("Failed to decode player '$id' of player $uuid, if this error persists, please report it to the plugin author", e)
         null
     }
 
@@ -36,5 +39,9 @@ class PersistencePlayerData(val uuid: Uuid, private val initData: JsonObject?) {
             ?.let { put("trim_material", it.toString()) }
         trimPattern?.let { RegistryAccess.registryAccess().getRegistry(RegistryKey.TRIM_PATTERN).getKey(it) }
             ?.let { put("trim_pattern", it.toString()) }
+    }
+
+    companion object {
+        private val logger: Logger = LoggerFactory.getLogger(PersistencePlayerData::class.java)
     }
 }
