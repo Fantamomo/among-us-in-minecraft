@@ -38,6 +38,13 @@ fun RepositoryHandler.github(user: String = "Fantamomo", repo: String): MavenArt
     }
 }
 
+// Dependencies that should be loaded dynamically by AmongUsPluginLoader
+val dynamicallyLoaded = configurations.create("dynamicallyLoaded") {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+    isTransitive = true
+}
+
 dependencies {
     paperweight.paperDevBundle("26.3.build.+")
 
@@ -62,6 +69,20 @@ dependencies {
     testImplementation(kotlin("test"))
 
     kotlinCompilerPluginClasspath(project(":advancement-compiler-plugin"))
+}
+
+// Select dependencies that should be loaded dynamically.
+configurations.named("implementation") {
+    dependencies.forEach { dependency ->
+        if (
+            dependency.group == "org.jetbrains.kotlin" ||
+            dependency.group == "org.jetbrains.kotlinx" ||
+            dependency.group == "org.mineskin" ||
+            dependency.group == "ai.koog"
+        ) {
+            dynamicallyLoaded.dependencies.add(dependency)
+        }
+    }
 }
 
 val targetJavaVersion = 25
@@ -106,12 +127,170 @@ abstract class GitUnattachedSource : ValueSource<Boolean, ValueSourceParameters.
                         it == " M gradlew" || // ignore chmod changes on gradlew caused by GitHub Actions
                         it.isBlank() // ignore empty lines
             }
+
         return output.isNotEmpty()
     }
 }
 
 val gitHash: Provider<String> = providers.of(GitHashSource::class) {}
 val gitUnattached: Provider<Boolean> = providers.of(GitUnattachedSource::class) {}
+
+abstract class GenerateDependenciesJson : DefaultTask() {
+
+    @get:Input
+    abstract val coordinates: ListProperty<String>
+
+    @get:Input
+    abstract val repositories: ListProperty<String>
+
+    @get:Input
+    abstract val repositoryMapping: MapProperty<String, String>
+
+    @get:OutputFile
+    abstract val outputFile: RegularFileProperty
+
+    private fun escapeJson(value: String): String =
+        value
+            .replace("\\", "\\\\")
+            .replace("\"", "\\\"")
+            .replace("\n", "\\n")
+            .replace("\r", "\\r")
+            .replace("\t", "\\t")
+
+    @TaskAction
+    fun generate() {
+        val dependencies = coordinates.get()
+        val repositoryUrls = repositories.get()
+        val mapping = repositoryMapping.get()
+
+        val resolvedDependencies = dependencies.map { coordinate ->
+            val parts = coordinate.split(":", limit = 3)
+
+            if (parts.size != 3) {
+                throw GradleException(
+                    "Invalid dependency coordinate: $coordinate"
+                )
+            }
+
+            val group = parts[0]
+            val artifact = parts[1]
+            val version = parts[2]
+
+            // the most specific matching group prefix wins
+            val repositoryUrl = mapping.entries
+                .filter { (prefix, _) ->
+                    prefix == "*" ||
+                            group == prefix ||
+                            group.startsWith("$prefix.")
+                }
+                .maxByOrNull { (prefix, _) -> prefix.length }
+                ?.value
+                ?: throw GradleException("No repository mapping found for $coordinate." +
+                        " Add a mapping to dynamicRepositoryMapping.")
+
+            Triple(group, artifact, version) to repositoryUrl
+        }.sortedBy { (dependency, _) ->
+            "${dependency.first}:${dependency.second}:${dependency.third}"
+        }
+
+        val json = buildString {
+            appendLine("{")
+
+            appendLine("""  "repositories": [""")
+            repositoryUrls.forEachIndexed { index, repository ->
+                appendLine(
+                    "    \"${escapeJson(repository)}\"" +
+                            if (index < repositoryUrls.lastIndex) "," else ""
+                )
+            }
+            appendLine("  ],")
+
+            appendLine("""  "dependencies": [""")
+            resolvedDependencies.forEachIndexed { index, entry ->
+                val (dependency, repositoryUrl) = entry
+                val (group, artifact, version) = dependency
+
+                appendLine("    {")
+                appendLine("""      "group": "${escapeJson(group)}",""")
+                appendLine("""      "artifact": "${escapeJson(artifact)}",""")
+                appendLine("""      "version": "${escapeJson(version)}",""")
+                appendLine("""      "repository": {""")
+                appendLine(
+                    "        \"url\": \"${escapeJson(repositoryUrl)}\""
+                )
+                appendLine("      }")
+                append("    }")
+
+                if (index < resolvedDependencies.lastIndex) {
+                    append(",")
+                }
+                appendLine()
+            }
+            appendLine("  ]")
+            appendLine("}")
+        }
+
+        outputFile.get().asFile.apply {
+            parentFile.mkdirs()
+            writeText(json, Charsets.UTF_8)
+        }
+    }
+}
+
+// resolve only dynamically loaded dependencies, including transitives
+val dynamicDependencyCoordinates =
+    dynamicallyLoaded.incoming.artifacts.resolvedArtifacts.map { artifacts ->
+        artifacts.mapNotNull { artifact ->
+            val component = artifact.id.componentIdentifier
+
+            (component as? ModuleComponentIdentifier)?.let {
+                "${it.group}:${it.module}:${it.version}"
+            }
+        }.distinct().sorted()
+    }
+
+// collect public Maven repositories, excluding private GitHub Packages
+val publicRepositoryUrls = repositories
+    .filterIsInstance<MavenArtifactRepository>()
+    .mapNotNull { repository ->
+        repository.url.toString()
+            .takeUnless { it.contains("maven.pkg.github.com") }
+    }
+
+// repository mapping for dynamically loaded dependencies.
+// More specific group prefixes override the "*" fallback.
+val dynamicRepositoryMapping = mapOf(
+    "org.mineskin" to
+            "https://repo.inventivetalent.org/repository/public/",
+
+    "*" to
+            "https://repo.maven.apache.org/maven2/"
+)
+
+val generateDependenciesJson =
+    tasks.register<GenerateDependenciesJson>("generateDependenciesJson") {
+        coordinates.set(dynamicDependencyCoordinates)
+        repositories.set(publicRepositoryUrls)
+        repositoryMapping.set(dynamicRepositoryMapping)
+
+        outputFile.set(
+            layout.buildDirectory.file(
+                "generated/dependencies/dependencies.json"
+            )
+        )
+    }
+
+sourceSets {
+    main {
+        resources {
+            srcDir(layout.buildDirectory.dir("generated/dependencies"))
+        }
+    }
+}
+
+tasks.processResources {
+    dependsOn(generateDependenciesJson)
+}
 
 tasks.jar {
     archiveClassifier.set("thin")
@@ -138,20 +317,14 @@ val liteJar = tasks.register<com.github.jengelman.gradle.plugins.shadow.tasks.Sh
     from(sourceSets.main.get().output)
     configurations = listOf(project.configurations.runtimeClasspath.get())
 
-    // These dependencies are intentionally excluded from the shaded (fat) JAR.
-    // They are resolved and downloaded dynamically at runtime on the first plugin startup
-    // via AmongUsPluginLoader (src/main/java/com/fantamomo/mc/amongus/AmongUsPluginLoader.java), keeping the plugin artifact lightweight.
+    // dependencies loaded dynamically by AmongUsPluginLoader
+    exclude("org/jetbrains/kotlin/**")
     exclude("org/jetbrains/kotlinx/**")
     exclude("org/mineskin/**")
     exclude("ai/koog/**")
     exclude("de/maxhenkel/**")
 
-    // Internal project dependencies (com.fantamomo.mc) are currently published via GitHub Packages
-    // and require authentication using a GitHub token.
-    // Embedding such credentials inside the JAR would pose a security risk.
-    //
-    // Since these artifacts are not yet available in a fully public repository,
-    // they are bundled directly into the shaded JAR for now.
+    // internal project dependencies are bundled directly
     dependencies {
         include(dependency("com.fantamomo.mc:.*"))
     }
@@ -194,7 +367,6 @@ standaloneJar {
 }
 
 tasks {
-
     build {
         dependsOn(jar)
         dependsOn(liteJar)
