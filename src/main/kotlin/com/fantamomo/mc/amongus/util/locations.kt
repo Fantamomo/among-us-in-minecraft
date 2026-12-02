@@ -25,4 +25,7 @@ fun Location.isSameBlockPosition(other: Location): Boolean =
 fun centerLocationOf(one: Location, two: Location): Location =
     Location(one.getSameWorldOrThrow(two), (one.x + two.x) / 2, (one.y + two.y) / 2, (one.z + two.z) / 2)
 
-fun Location.removeWorld(): Location = Location(null, x, y, z)
+fun Location.removeWorld(): Location {
+    if (world == null) return this
+    return Location(null, x, y, z)
+}
