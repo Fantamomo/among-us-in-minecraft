@@ -150,11 +150,15 @@ object AmongUs : JavaPlugin() {
         val thread = Thread.currentThread()
         val oldClassLoader = thread.contextClassLoader
 
+        val pluginClassloader = this.javaClass.classLoader
         try {
-            thread.contextClassLoader = this.javaClass.classLoader
+            thread.contextClassLoader = pluginClassloader
 
             AiService
         } finally {
+            if (thread.contextClassLoader !== pluginClassloader) {
+                slF4JLogger.warn("AiService changed context class loader of ${thread.name} (${thread.threadId()}), please check implementation")
+            }
             thread.contextClassLoader = oldClassLoader
         }
     }
