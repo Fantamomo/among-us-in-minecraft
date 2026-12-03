@@ -27,7 +27,7 @@ sealed interface AmongUsConstants {
      * Represents a unique identifier for the current runtime session.
      *
      * This ID must be a [Long] which must be unique under all session (past and future)
-     * E.g. removing entities from previous sessions in cases where the [dispose] function is not called or
+     * E.g. removing entities from previous sessions in cases where the [com.fantamomo.mc.amongus.manager.EntityManager.dispose] function is not called or
      *      removing items from the inventory of players from previous games.
      *
      * @see com.fantamomo.mc.amongus.listeners.EntityListener.onLoadEntities
