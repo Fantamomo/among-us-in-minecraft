@@ -61,6 +61,7 @@ enum class PlayerColor(val color: Color, val helmet: ItemType.Typed<out ArmorMet
      */
     fun toItemStack(trim: ArmorTrim? = null) = helmet.createItemStack { config ->
         if (config is ColorableArmorMeta) {
+            @Suppress("UsePropertyAccessSyntax")
             config.setColor(color)
         }
         if (trim != null) config.trim = trim
@@ -75,6 +76,7 @@ enum class PlayerColor(val color: Color, val helmet: ItemType.Typed<out ArmorMet
      */
     fun rawItemStack() = helmet.createItemStack { config ->
         if (config is ColorableArmorMeta) {
+            @Suppress("UsePropertyAccessSyntax")
             config.setColor(color)
         }
     }

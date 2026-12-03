@@ -88,6 +88,7 @@ class HumanAmongUsPlayer internal constructor(
                             RefPersistentDataType.refPersistentDataType(),
                             RefPersistentDataType.newRef(this)
                         )
+                        @Suppress("UsePropertyAccessSyntax")
                         mannequin.equipment.setHelmet(color.toItemStack(armorTrim).mark(game))
                         EntityManager.addEntityToRemoveOnEnd(game, mannequin)
                     }
@@ -178,6 +179,7 @@ class HumanAmongUsPlayer internal constructor(
     val statistics = PlayerStatistics(uuid.toKotlinUuid())
     val helpPreferences = persistencePlayerData.helpPreferences
 
+    @Suppress("UsePropertyAccessSyntax")
     override fun updateHelmet() {
         val helmet = color.toItemStack(armorTrim)
         helmet.mark(game)
@@ -217,6 +219,7 @@ class HumanAmongUsPlayer internal constructor(
                 CustomPersistentDataTypes.UUID
             ) == uuid
         ) {
+            @Suppress("UsePropertyAccessSyntax")
             player.setItemOnCursor(new)
         }
     }

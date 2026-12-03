@@ -38,6 +38,7 @@ class KillManager(override val game: Game) : HasGame {
             it.isImmovable = true
             it.isInvulnerable = true
             it.persistentDataContainer.set(CORPSE_KEY, PersistentDataType.BYTE, 1)
+            @Suppress("UsePropertyAccessSyntax")
             it.equipment.setHelmet(owner.color.toItemStack(owner.armorTrim).mark(game))
             EntityManager.addEntityToRemoveOnEnd(game, it)
         }

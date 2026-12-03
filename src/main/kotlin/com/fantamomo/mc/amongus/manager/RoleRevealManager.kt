@@ -123,6 +123,7 @@ class RoleRevealManager(override val game: Game) : HasGame {
             it.isVisibleByDefault = false
             it.isInvulnerable = true
             it.isImmovable = true
+            @Suppress("UsePropertyAccessSyntax")
             it.equipment.setHelmet(player.color.toItemStack(player.armorTrim).mark(game))
             it.profile = ResolvableProfile.resolvableProfile(player.profile)
             EntityManager.addEntityToRemoveOnEnd(game, it)
@@ -191,6 +192,7 @@ class RoleRevealManager(override val game: Game) : HasGame {
 
         val itemDisplay = game.world.spawn(itemLoc, ItemDisplay::class.java) {
             it.isVisibleByDefault = false
+            @Suppress("UsePropertyAccessSyntax")
             it.setItemStack(item.displayItem.createItemStack())
             it.billboard = Display.Billboard.CENTER
             it.transformation = Transformation(

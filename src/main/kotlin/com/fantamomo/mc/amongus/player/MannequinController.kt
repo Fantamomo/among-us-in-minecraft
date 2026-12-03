@@ -475,6 +475,7 @@ class MannequinController(
             ResolvableProfile.resolvableProfile(player.profile)
         val helmet = player.color.toItemStack(player.armorTrim)
         helmet.mark(player.game)
+        @Suppress("UsePropertyAccessSyntax")
         mannequin?.equipment?.setHelmet(helmet)
         for ([color, display] in colorDisplays) {
             display.text(Component.text(player.name, color))

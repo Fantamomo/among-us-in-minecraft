@@ -102,6 +102,7 @@ class CommunicationsSabotage(
             }
 
             position.world.spawn(spawnLocation, ItemDisplay::class.java) {
+                @Suppress("UsePropertyAccessSyntax")
                 it.setItemStack(item)
                 it.itemDisplayTransform = ItemDisplayTransform.HEAD
                 it.isVisibleByDefault = false

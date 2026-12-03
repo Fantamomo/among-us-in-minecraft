@@ -107,10 +107,13 @@ sealed class AbstractAmongUsPlayer(
         val helmet = color.toItemStack(armorTrim)
         helmet.mark(game)
         if (this is HumanAmongUsPlayer) {
+            @Suppress("UsePropertyAccessSyntax")
             player?.inventory?.setHelmet(helmet)
+            @Suppress("UsePropertyAccessSyntax")
             if (_wardrobeMannequin is Mannequin) wardrobeMannequin?.equipment?.setHelmet(helmet)
         }
         if (!game.morphManager.isMorphed(this)) {
+            @Suppress("UsePropertyAccessSyntax")
             mannequinController.getEntity()?.equipment?.setHelmet(helmet)
         }
         game.updateAllWardrobeInventories()

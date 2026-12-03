@@ -685,6 +685,7 @@ class MeetingManager(override val game: Game) : HasGame {
                     if (it.isHuman) {
                         it.player?.visualFire = TriState.FALSE
                         it.player?.showEntity(AmongUs, cameraAnchor)
+                        @Suppress("UsePropertyAccessSyntax")
                         (it.player as? CraftPlayer)?.handle?.setCamera(handle)
                     }
                 }
