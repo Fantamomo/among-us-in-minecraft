@@ -1,7 +1,6 @@
 package com.fantamomo.mc.amongus
 
 import com.fantamomo.mc.amongus.data.AmongUsDebug
-import com.fantamomo.mc.amongus.manager.EntityManager.dispose
 import com.fantamomo.mc.amongus.util.JarType
 import com.fantamomo.mc.amongus.util.classExists
 import org.bukkit.configuration.file.YamlConfiguration
