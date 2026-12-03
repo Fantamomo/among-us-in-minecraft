@@ -73,6 +73,11 @@ object PlayerActionElements {
                         put("killer", reason.witch.uuid.toString())
                     }
                 }
+
+                else -> {
+//                    error("unreachable") // while this code is unreachable, it would be bad to throw an expected when there's one time when it gets reached, so we log it instead
+                    logger.error("unreachable code was reached??? (reason = $reason, player = $player), please report this to the plugin author")
+                }
             }
         }
     }
