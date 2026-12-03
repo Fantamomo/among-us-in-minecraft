@@ -29,6 +29,7 @@ object GameAreaManager {
         // plugin JAR is hot-reloaded or replaced while the plugin is still loaded,
         // because some serialization classes would otherwise be loaded lazily
         // only on first real use.
+        @Suppress("RETURN_VALUE_NOT_USED")
         json.encodeToString(
             GameAreaDTO(
                 "dummy", "no-uuid", "no-uuid", "",
