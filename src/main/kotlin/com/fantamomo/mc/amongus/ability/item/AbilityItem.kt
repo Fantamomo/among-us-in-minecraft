@@ -2,6 +2,7 @@ package com.fantamomo.mc.amongus.ability.item
 
 import com.fantamomo.mc.amongus.AmongUs
 import com.fantamomo.mc.amongus.ability.AssignedAbility
+import com.fantamomo.mc.amongus.manager.ItemManager.mark
 import com.fantamomo.mc.amongus.player.bot.AmongUsZombie
 import com.fantamomo.mc.amongus.player.internal
 import com.fantamomo.mc.amongus.util.CustomPersistentDataTypes
@@ -40,10 +41,14 @@ abstract class AbilityItem(val ability: AssignedAbility<*, *>, val id: String) {
 
     abstract val displayItem: ItemType
 
+    /**
+     * Implements do not need to call [mark] on the item stack they return.
+     */
     protected abstract fun getItemStack(): ItemStack
 
     fun get(): ItemStack {
         val item = getItemStack()
+        item.mark(ability.player.game)
 
         item.editPersistentDataContainer {
             it.set(ABILITY_UUID, CustomPersistentDataTypes.UUID, uuid)

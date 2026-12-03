@@ -13,6 +13,7 @@ import com.fantamomo.mc.amongus.languages.LanguageManager
 import com.fantamomo.mc.amongus.languages.component
 import com.fantamomo.mc.amongus.languages.numeric
 import com.fantamomo.mc.amongus.languages.string
+import com.fantamomo.mc.amongus.manager.ItemManager.mark
 import com.fantamomo.mc.amongus.player.*
 import com.fantamomo.mc.amongus.player.bot.mangement.BotVoteTargetController
 import com.fantamomo.mc.amongus.player.info.DeadReason
@@ -252,6 +253,8 @@ class MeetingManager(private val game: Game) {
                     }
                 }
 
+                result.mark(game)
+
                 val stonecutter = StonecuttingRecipe(key, result, Material.BARRIER)
                 server.addRecipe(stonecutter)
                 recipes[key] = stonecutter
@@ -274,6 +277,7 @@ class MeetingManager(private val game: Game) {
                     it.set(VOTING_KEY, PersistentDataType.STRING, "skip")
                 }
             }
+            result.mark(game)
             val stonecutter = StonecuttingRecipe(key, result, Material.BARRIER)
             server.addRecipe(stonecutter)
             recipes[key] = stonecutter
@@ -746,6 +750,7 @@ class MeetingManager(private val game: Game) {
                     it.set(VOTING_KEY, PersistentDataType.STRING, "close")
                 }
             }
+            item.mark(game)
             voteInventories[player] = view
             view.topInventory.setItem(0, item)
             view.open()

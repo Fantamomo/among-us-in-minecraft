@@ -1,6 +1,7 @@
 package com.fantamomo.mc.amongus.task.tasks
 
 import com.fantamomo.mc.amongus.game.Game
+import com.fantamomo.mc.amongus.manager.ItemManager.mark
 import com.fantamomo.mc.amongus.player.AmongUsPlayer
 import com.fantamomo.mc.amongus.task.*
 import com.fantamomo.mc.amongus.util.hideTooltip
@@ -144,7 +145,7 @@ object VerifyIdTask : Task<VerifyIdTask, VerifyIdTask.AssignedVerifyIdTask> {
         }
 
         private fun drawBackground() {
-            val bg = ItemStack(Material.BLACK_STAINED_GLASS_PANE).hideTooltip()
+            val bg = ItemStack(Material.BLACK_STAINED_GLASS_PANE).hideTooltip().mark(player.game)
             for (i in 0 until SIZE) inv.setItem(i, bg)
         }
 

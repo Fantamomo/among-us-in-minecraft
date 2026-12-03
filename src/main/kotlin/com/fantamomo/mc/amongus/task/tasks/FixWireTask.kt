@@ -1,6 +1,7 @@
 package com.fantamomo.mc.amongus.task.tasks
 
 import com.fantamomo.mc.amongus.game.Game
+import com.fantamomo.mc.amongus.manager.ItemManager.mark
 import com.fantamomo.mc.amongus.player.AmongUsPlayer
 import com.fantamomo.mc.amongus.task.*
 import com.fantamomo.mc.amongus.task.tasks.FixWireTask.AssignedFixWireTask.Companion.STEPS
@@ -121,7 +122,7 @@ object FixWireTask : Task<FixWireTask, FixWireTask.AssignedFixWireTask> {
         private data class Color(
             val material: Material
         ) {
-            val item: ItemStack = ItemStack(material).hideTooltip()
+            val item: ItemStack = ItemStack(material).hideTooltip().mark()
         }
 
         companion object {

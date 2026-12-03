@@ -1,6 +1,7 @@
 package com.fantamomo.mc.amongus.task
 
 import com.fantamomo.mc.amongus.AmongUs
+import com.fantamomo.mc.amongus.manager.ItemManager.mark
 import com.fantamomo.mc.amongus.player.isBot
 import com.fantamomo.mc.amongus.util.CustomPersistentDataTypes
 import org.bukkit.Location
@@ -56,7 +57,7 @@ abstract class GuiAssignedTask<T : Task<T, A>, A : GuiAssignedTask<T, A>> : Assi
         editPersistentDataContainer {
             it.set(TASK_UUID, CustomPersistentDataTypes.UUID, uuid)
         }
-    }
+    }.mark(player.game)
 
     protected fun ItemStack.isMine(): Boolean = persistentDataContainer.run { has(TASK_UUID, CustomPersistentDataTypes.UUID) && get(TASK_UUID, CustomPersistentDataTypes.UUID) == uuid }
 

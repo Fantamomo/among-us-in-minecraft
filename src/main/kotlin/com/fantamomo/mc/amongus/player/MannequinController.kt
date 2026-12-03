@@ -3,6 +3,7 @@ package com.fantamomo.mc.amongus.player
 import com.destroystokyo.paper.profile.ProfileProperty
 import com.fantamomo.mc.amongus.AmongUs
 import com.fantamomo.mc.amongus.manager.EntityManager
+import com.fantamomo.mc.amongus.manager.ItemManager.mark
 import com.fantamomo.mc.amongus.modification.modifications.LaggyModification
 import com.fantamomo.mc.amongus.role.Team
 import com.fantamomo.mc.amongus.role.crewmates.SnitchRole
@@ -473,6 +474,7 @@ class MannequinController(
         mannequin?.profile =
             ResolvableProfile.resolvableProfile(player.profile)
         val helmet = player.color.toItemStack(player.armorTrim)
+        helmet.mark(player.game)
         mannequin?.equipment?.setHelmet(helmet)
         for ([color, display] in colorDisplays) {
             display.text(Component.text(player.name, color))

@@ -8,6 +8,7 @@ import com.fantamomo.mc.amongus.ability.abilities.ReportAbility
 import com.fantamomo.mc.amongus.ability.item.AbilityItem
 import com.fantamomo.mc.amongus.game.Game
 import com.fantamomo.mc.amongus.game.GamePhase
+import com.fantamomo.mc.amongus.manager.ItemManager.mark
 import com.fantamomo.mc.amongus.modification.AssignedModification
 import com.fantamomo.mc.amongus.modification.Modification
 import com.fantamomo.mc.amongus.player.info.DeadReason
@@ -104,6 +105,7 @@ sealed class AbstractAmongUsPlayer(
 
     internal open fun updateHelmet() {
         val helmet = color.toItemStack(armorTrim)
+        helmet.mark(game)
         if (this is HumanAmongUsPlayer) {
             player?.inventory?.setHelmet(helmet)
             if (_wardrobeMannequin is Mannequin) wardrobeMannequin?.equipment?.setHelmet(helmet)

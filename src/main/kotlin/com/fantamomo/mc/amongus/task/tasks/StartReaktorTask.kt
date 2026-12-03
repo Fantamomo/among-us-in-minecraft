@@ -1,6 +1,7 @@
 package com.fantamomo.mc.amongus.task.tasks
 
 import com.fantamomo.mc.amongus.game.Game
+import com.fantamomo.mc.amongus.manager.ItemManager.mark
 import com.fantamomo.mc.amongus.player.AmongUsPlayer
 import com.fantamomo.mc.amongus.task.*
 import com.fantamomo.mc.amongus.util.hideTooltip
@@ -204,12 +205,12 @@ object StartReaktorTask : Task<StartReaktorTask, StartReaktorTask.AssignedStartR
         }
 
         private fun drawBackground() {
-            val bg = ItemStack(Material.BLACK_STAINED_GLASS_PANE).hideTooltip()
+            val bg = ItemStack(Material.BLACK_STAINED_GLASS_PANE).hideTooltip().mark(player.game)
             for (i in 0 until SIZE) inv.setItem(i, bg)
         }
 
         private fun drawFrames() {
-            val frame = ItemStack(Material.GRAY_STAINED_GLASS_PANE).hideTooltip()
+            val frame = ItemStack(Material.GRAY_STAINED_GLASS_PANE).hideTooltip().mark(player.game)
             (leftGrid + rightGrid).forEach { slot ->
                 if (slot in 0 until SIZE && inv.getItem(slot)?.type == Material.BLACK_STAINED_GLASS_PANE) {
                     inv.setItem(slot, frame)
@@ -220,10 +221,10 @@ object StartReaktorTask : Task<StartReaktorTask, StartReaktorTask.AssignedStartR
         private fun clearLeft() = leftGrid.forEach { inv.setItem(it, gray()) }
         private fun clearRight() = rightGrid.forEach { inv.setItem(it, gray()) }
 
-        private fun gray() = ItemStack(Material.GRAY_STAINED_GLASS_PANE).hideTooltip()
-        private fun yellow() = ItemStack(Material.YELLOW_STAINED_GLASS_PANE).hideTooltip()
-        private fun green() = ItemStack(Material.LIME_STAINED_GLASS_PANE).hideTooltip()
-        private fun red() = ItemStack(Material.RED_STAINED_GLASS_PANE).hideTooltip()
+        private fun gray() = ItemStack(Material.GRAY_STAINED_GLASS_PANE).hideTooltip().mark(player.game)
+        private fun yellow() = ItemStack(Material.YELLOW_STAINED_GLASS_PANE).hideTooltip().mark(player.game)
+        private fun green() = ItemStack(Material.LIME_STAINED_GLASS_PANE).hideTooltip().mark(player.game)
+        private fun red() = ItemStack(Material.RED_STAINED_GLASS_PANE).hideTooltip().mark(player.game)
 
         companion object {
             private const val SIZE = 45

@@ -8,6 +8,7 @@ import com.fantamomo.mc.amongus.game.Game
 import com.fantamomo.mc.amongus.game.GamePhase
 import com.fantamomo.mc.amongus.languages.component
 import com.fantamomo.mc.amongus.languages.string
+import com.fantamomo.mc.amongus.manager.ItemManager.mark
 import com.fantamomo.mc.amongus.player.AmongUsPlayer
 import com.fantamomo.mc.amongus.player.HumanAmongUsPlayer
 import com.fantamomo.mc.amongus.player.humanOrNull
@@ -121,7 +122,7 @@ class RoleRevealManager(val game: Game) {
             it.isVisibleByDefault = false
             it.isInvulnerable = true
             it.isImmovable = true
-            it.equipment.setHelmet(player.color.toItemStack(player.armorTrim))
+            it.equipment.setHelmet(player.color.toItemStack(player.armorTrim).mark(game))
             it.profile = ResolvableProfile.resolvableProfile(player.profile)
             EntityManager.addEntityToRemoveOnEnd(game, it)
         }

@@ -8,6 +8,7 @@ import com.fantamomo.mc.amongus.events.roles.MorphStartEvent
 import com.fantamomo.mc.amongus.events.roles.MorphStopEvent
 import com.fantamomo.mc.amongus.game.Game
 import com.fantamomo.mc.amongus.languages.string
+import com.fantamomo.mc.amongus.manager.ItemManager.mark
 import com.fantamomo.mc.amongus.player.*
 import com.fantamomo.mc.amongus.settings.SettingsKey
 import com.fantamomo.mc.amongus.task.GuiAssignedTask
@@ -265,6 +266,7 @@ class MorphManager(val game: Game) {
         private fun setupInventory() {
             val borderSlots = GuiAssignedTask.getBorderItemSlots(INVENTORY_SIZE)
             val border = ItemStack(Material.BLACK_STAINED_GLASS_PANE)
+            border.mark(player.game)
             borderSlots.forEach { inv.setItem(it, border) }
 
             val middleSlots = GuiAssignedTask.getMiddleItemSlots(INVENTORY_SIZE)
@@ -274,6 +276,7 @@ class MorphManager(val game: Game) {
                 val playerHead = ItemType.PLAYER_HEAD.createItemStack { skullMeta ->
                     skullMeta.playerProfile = player.profile
                 }
+                playerHead.mark(player.game)
                 playerHead.setData(
                     DataComponentTypes.CUSTOM_NAME, // CUSTOM_NAME is used instead of ITEM_NAME since ITEM_NAME is ineffective on a PLAYER_HEAD that has a texture.
                     textComponent(this.player.locale) {

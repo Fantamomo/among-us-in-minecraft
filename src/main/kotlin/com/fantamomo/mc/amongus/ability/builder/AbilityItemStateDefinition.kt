@@ -17,6 +17,9 @@ class AbilityItemStateDefinition {
 
     var onExit: AbilityContext.() -> Unit = {}
 
+    /**
+     * Callers do not need to call [com.fantamomo.mc.amongus.manager.ItemManager.mark] on the [ItemStack] they return.
+     */
     fun renderOverride(block: AbilityContext.() -> ItemStack) {
         render = block
     }

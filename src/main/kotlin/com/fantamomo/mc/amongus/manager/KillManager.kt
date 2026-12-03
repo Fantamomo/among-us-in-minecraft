@@ -5,6 +5,7 @@ import com.fantamomo.mc.amongus.AmongUs
 import com.fantamomo.mc.amongus.events.player.PlayerKillEvent
 import com.fantamomo.mc.amongus.game.Game
 import com.fantamomo.mc.amongus.languages.component
+import com.fantamomo.mc.amongus.manager.ItemManager.mark
 import com.fantamomo.mc.amongus.player.*
 import com.fantamomo.mc.amongus.player.info.DeadReason
 import com.fantamomo.mc.amongus.role.Team
@@ -36,7 +37,7 @@ class KillManager(val game: Game) {
             it.isImmovable = true
             it.isInvulnerable = true
             it.persistentDataContainer.set(CORPSE_KEY, PersistentDataType.BYTE, 1)
-            it.equipment.setHelmet(owner.color.toItemStack(owner.armorTrim))
+            it.equipment.setHelmet(owner.color.toItemStack(owner.armorTrim).mark(game))
             EntityManager.addEntityToRemoveOnEnd(game, it)
         }
         val corpse = Corpse(mannequin, owner)
