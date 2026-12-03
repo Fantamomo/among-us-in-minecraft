@@ -84,13 +84,18 @@ class AiGameSummarizer(override val game: Game) : HasGame {
             when (val action = entry.type) {
 
                 is PlayerActionElements.PlayerDeath -> {
-                    val reason = action.reason
-                    if (reason is DeadReason.Murdered) {
-                        "$time: ${reason.murderer.name} killed ${game.getPlayer(action.player)!!.name}"
-                    } else if (reason is DeadReason.Poisoned) {
-                        "$time: ${reason.witch.name} poisoned ${game.getPlayer(action.player)!!.name}"
-                    } else {
-                        "$time: ${game.getPlayer(action.player)!!.name} died (${reason})"
+                    when (val reason = action.reason) {
+                        is DeadReason.Murdered -> {
+                            "$time: ${reason.murderer.name} killed ${game.getPlayer(action.player)!!.name}"
+                        }
+
+                        is DeadReason.Poisoned -> {
+                            "$time: ${reason.witch.name} poisoned ${game.getPlayer(action.player)!!.name}"
+                        }
+
+                        else -> {
+                            "$time: ${game.getPlayer(action.player)!!.name} died (${reason})"
+                        }
                     }
                 }
 

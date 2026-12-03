@@ -7,9 +7,12 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import java.util.*
 
 object PlayerActionElements {
+    private val logger: Logger = LoggerFactory.getLogger(PlayerActionElements::class.java)
 
     class PlayerJoin(val player: UUID, val type: AmongUsPlayerType) : IdActionElement("player_join") {
         override fun toJson(): JsonElement = buildJsonObject {
@@ -45,24 +48,30 @@ object PlayerActionElements {
     class PlayerDeath(val player: UUID, val reason: DeadReason) : IdActionElement("player_death") {
         override fun toJson(): JsonElement = buildJsonObject {
             put("player", player.toString())
-            if (reason !is DeadReason.Murdered && reason !is DeadReason.Poisoned) {
-                val name = when (reason) {
-                    DeadReason.Command -> "command"
-                    DeadReason.Disconnected -> "disconnected"
-                    DeadReason.Ejected -> "ejected"
-                    DeadReason.Suicide -> "suicide"
-                    DeadReason.Unknown -> "unknown"
+            when (reason) {
+                !is DeadReason.Murdered if reason !is DeadReason.Poisoned -> {
+                    val name = when (reason) {
+                        DeadReason.Command -> "command"
+                        DeadReason.Disconnected -> "disconnected"
+                        DeadReason.Ejected -> "ejected"
+                        DeadReason.Suicide -> "suicide"
+                        DeadReason.Unknown -> "unknown"
+                    }
+                    put("reason", name)
                 }
-                put("reason", name)
-            } else if (reason is DeadReason.Murdered) {
-                putJsonObject("reason") {
-                    put("type", "murdered")
-                    put("killer", reason.murderer.uuid.toString())
+
+                is DeadReason.Murdered -> {
+                    putJsonObject("reason") {
+                        put("type", "murdered")
+                        put("killer", reason.murderer.uuid.toString())
+                    }
                 }
-            } else if (reason is DeadReason.Poisoned) {
-                putJsonObject("reason") {
-                    put("type", "poisoned")
-                    put("killer", reason.witch.uuid.toString())
+
+                is DeadReason.Poisoned -> {
+                    putJsonObject("reason") {
+                        put("type", "poisoned")
+                        put("killer", reason.witch.uuid.toString())
+                    }
                 }
             }
         }
