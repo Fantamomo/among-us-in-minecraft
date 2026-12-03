@@ -8,6 +8,7 @@ import com.fantamomo.mc.amongus.advancement.AdvancementManager
 import com.fantamomo.mc.amongus.game.Game
 import com.fantamomo.mc.amongus.game.GameManager
 import com.fantamomo.mc.amongus.game.GamePhase
+import com.fantamomo.mc.amongus.manager.ItemManager
 import com.fantamomo.mc.amongus.player.bot.BotName
 import com.fantamomo.mc.amongus.util.internal.NMS
 import com.mojang.authlib.GameProfile
@@ -236,6 +237,8 @@ object PlayerManager {
             )
         }
         val amongUsPlayer = getPlayer(player)
+
+        ItemManager.onPlayerJoin(player, amongUsPlayer)
 
         if (amongUsPlayer == null) {
             if (GameManager.isGameWorld(player.world)) {
