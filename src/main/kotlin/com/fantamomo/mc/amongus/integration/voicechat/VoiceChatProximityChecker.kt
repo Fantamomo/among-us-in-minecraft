@@ -937,7 +937,7 @@ object VoiceChatProximityChecker {
             val flat = DoubleArray(boxes.size * 6)
             var volume = 0.0
             var verticalPartition = false
-            for ((i, box) in boxes.withIndex()) {
+            for ([i, box] in boxes.withIndex()) {
                 val minX = box.minX.coerceIn(0.0, 1.0)
                 val minY = box.minY.coerceIn(0.0, 1.0)
                 val minZ = box.minZ.coerceIn(0.0, 1.0)
