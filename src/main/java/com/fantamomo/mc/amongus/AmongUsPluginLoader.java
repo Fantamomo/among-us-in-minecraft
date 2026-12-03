@@ -17,6 +17,7 @@ import org.jspecify.annotations.NonNull;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URL;
 import java.net.URLConnection;
 import java.util.HashMap;
@@ -99,7 +100,7 @@ public class AmongUsPluginLoader implements PluginLoader {
             }
 
             String repositoryUrl = element.getAsString();
-            URL url = new URL(repositoryUrl);
+            URL url = URI.create(repositoryUrl).toURL();
 
             MavenLibraryResolver resolver = new MavenLibraryResolver();
             resolver.addRepository(new RemoteRepository.Builder(
