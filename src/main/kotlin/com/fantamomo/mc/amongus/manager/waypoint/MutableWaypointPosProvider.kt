@@ -1,8 +1,10 @@
 package com.fantamomo.mc.amongus.manager.waypoint
 
+import com.fantamomo.mc.amongus.util.internal.NMS
 import net.minecraft.core.Vec3i
 import org.bukkit.Location
 
+@NMS
 class MutableWaypointPosProvider private constructor(private var value: Any) : WaypointPosProvider {
 
     constructor(location: Location) : this(location as Any)

@@ -118,6 +118,7 @@ object AmongUsCommands {
      *
      * If an imposter tries to message another imposter, they will receive an info message that they should use `/impostermsg`
      */
+    @NMS
     private fun InceptionContext.runMsgInception(): Int {
         val sender = context.source.sender as? Player
             ?: return runOriginal()
@@ -186,6 +187,7 @@ object AmongUsCommands {
         return runOriginal()
     }
 
+    @NMS
     private val ILLEGAL_GAME_CODE =
         SimpleCommandExceptionType(AdventureComponent(Component.translatable("command.utils.selector_option.game.illegal_code")))
 

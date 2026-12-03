@@ -1,5 +1,6 @@
 package com.fantamomo.mc.amongus.command.arguments
 
+import com.fantamomo.mc.amongus.util.internal.NMS
 import com.mojang.brigadier.LiteralMessage
 import com.mojang.brigadier.StringReader
 import com.mojang.brigadier.arguments.StringArgumentType
@@ -60,6 +61,7 @@ class DurationArgumentType(min: Duration?, max: Duration?) :
                 while (reader.canRead() && reader.peek().isLetter()) reader.skip()
             } catch (_: CommandSyntaxException) {}
         }
+        @NMS
         return SharedSuggestionProvider.suggest(UNITS, builder.createOffset(builder.start + reader.cursor))
     }
 

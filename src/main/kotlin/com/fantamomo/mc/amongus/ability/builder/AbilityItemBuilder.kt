@@ -4,6 +4,7 @@ import com.fantamomo.mc.amongus.ability.AssignedAbility
 import com.fantamomo.mc.amongus.ability.item.AbilityItem
 import com.fantamomo.mc.amongus.player.bot.AmongUsZombie
 import com.fantamomo.mc.amongus.util.Cooldown
+import com.fantamomo.mc.amongus.util.internal.NMS
 import net.kyori.adventure.text.Component
 import net.minecraft.world.entity.ai.goal.GoalSelector
 import java.util.*
@@ -20,6 +21,7 @@ class AbilityItemBuilder(
         AbilityItemState::class.java
     )
 
+    @NMS
     private var registerGoals: (GoalSelector, AmongUsZombie, DSLAbilityItem) -> Unit = { _, _, _ -> }
 
     internal val conditions = mutableListOf<AbilityCondition>()
@@ -43,6 +45,7 @@ class AbilityItemBuilder(
         states[state]!!.apply(block)
     }
 
+    @NMS
     fun registerGoals(block: (GoalSelector, AmongUsZombie, DSLAbilityItem) -> Unit) {
         registerGoals = block
     }

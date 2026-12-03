@@ -120,7 +120,9 @@ class WaypointManager(val game: Game) {
         val uuid: UUID = UUID.randomUUID()
         val icon = createIcon(color)
         var dirty: Boolean = false
+        @NMS
         private var lastVector: Vec3i? = null
+        @NMS
         val vector: Vec3i
             get() {
                 val newVector = locationProvider.pos()
@@ -192,6 +194,7 @@ class WaypointManager(val game: Game) {
      *         regarding the nearest relevant waypoint, or `null` if no suitable waypoint is found
      *         or conditions to show the action bar are not met.
      */
+    @NMS
     private fun showActionbar(data: WaypointData): Component? {
         if (data.waypoints.isEmpty()) return null
         if (data.waypoints.all { !it.isVisible }) return null
@@ -267,6 +270,7 @@ class WaypointManager(val game: Game) {
     }
 
     companion object {
+        @NMS
         private val DEFAULT = Icon().apply { copyFrom(Icon.NULL) }
 
         /**
@@ -275,6 +279,7 @@ class WaypointManager(val game: Game) {
          * @param color The color to be applied to the icon.
          * @return The newly created `Icon` instance, or `Icon.NULL` if the creation fails.
          */
+        @NMS
         private fun createIcon(color: Int): Icon {
             val icon = Icon()
             icon.copyFrom(DEFAULT)

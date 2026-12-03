@@ -26,6 +26,7 @@ import kotlin.uuid.toKotlinUuid
 object PlayerManager {
     private val players = mutableListOf<AmongUsPlayer>()
 
+    @NMS
     private val playerAddPacketActions = EnumSet.of(
         ClientboundPlayerInfoUpdatePacket.Action.ADD_PLAYER,
         ClientboundPlayerInfoUpdatePacket.Action.UPDATE_GAME_MODE,
@@ -36,6 +37,7 @@ object PlayerManager {
         ClientboundPlayerInfoUpdatePacket.Action.UPDATE_LIST_ORDER
     )
 
+    @NMS
     private val clientboundPlayerInfoUpdatePacketEntryNewInstance: (
         uuid: UUID,
         profile: GameProfile,

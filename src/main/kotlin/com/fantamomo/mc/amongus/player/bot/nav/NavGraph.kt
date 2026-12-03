@@ -1,6 +1,7 @@
 package com.fantamomo.mc.amongus.player.bot.nav
 
 import com.destroystokyo.paper.ParticleBuilder
+import com.fantamomo.mc.amongus.util.internal.NMS
 import net.minecraft.core.BlockPos
 import org.bukkit.Color
 import org.bukkit.Particle
@@ -8,6 +9,7 @@ import org.bukkit.entity.Player
 import java.util.PriorityQueue
 import kotlin.collections.ArrayDeque
 
+@NMS
 class NavGraph(val nodes: List<NavNode>) {
     private val buckets: Map<Long, List<NavNode>> = buildMap<Long, MutableList<NavNode>> {
         for (node in nodes) {

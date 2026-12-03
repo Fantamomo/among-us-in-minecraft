@@ -13,6 +13,7 @@ import com.fantamomo.mc.amongus.player.AmongUsPlayer
 import com.fantamomo.mc.amongus.player.isBot
 import com.fantamomo.mc.amongus.player.isHuman
 import com.fantamomo.mc.amongus.util.TickContext
+import com.fantamomo.mc.amongus.util.internal.NMS
 import net.kyori.adventure.text.Component
 import org.bukkit.Color
 import kotlin.math.roundToInt

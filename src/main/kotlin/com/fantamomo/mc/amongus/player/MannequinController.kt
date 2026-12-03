@@ -6,6 +6,7 @@ import com.fantamomo.mc.amongus.manager.EntityManager
 import com.fantamomo.mc.amongus.modification.modifications.LaggyModification
 import com.fantamomo.mc.amongus.role.Team
 import com.fantamomo.mc.amongus.role.crewmates.SnitchRole
+import com.fantamomo.mc.amongus.util.internal.NMS
 import io.papermc.paper.datacomponent.item.ResolvableProfile
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
@@ -116,6 +117,7 @@ class MannequinController(
        === Lifecycle ===
        ========================= */
 
+    @NMS
     fun spawn(force: Boolean = false) {
         if (mannequin != null && !force) return
 

@@ -13,6 +13,7 @@ import com.fantamomo.mc.amongus.settings.SettingsKey
 import com.fantamomo.mc.amongus.util.TickContext
 import com.fantamomo.mc.amongus.util.getClosestLocationOnLine
 import com.fantamomo.mc.amongus.util.internal.EntityIdManager
+import com.fantamomo.mc.amongus.util.internal.NMS
 import com.fantamomo.mc.amongus.util.log.elements.VentActionElement
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
@@ -195,6 +196,7 @@ class VentManager(val game: Game) {
 
     inner class VentGroup internal constructor(val groupId: Int, val vents: MutableList<Vent>)
 
+    @NMS
     inner class Vent internal constructor(val groupId: Int, val location: Location, val minerCreated: Boolean = false) {
         val uuid = Uuid.random()
         val group: VentGroup by lazy { ventGroup(groupId) }

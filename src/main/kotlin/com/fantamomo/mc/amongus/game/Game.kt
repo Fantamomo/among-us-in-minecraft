@@ -81,6 +81,7 @@ class Game(
 
     val uuid: Uuid = Uuid.random()
     val code: String = createRandomCode()
+
     // see the second init block to figure out why 13
     val name: String = GameNameGenerator.generate(GameManager.getGames().map { it.name }, maxLength = 13)
 
@@ -288,6 +289,7 @@ class Game(
         return true
     }
 
+    @NMS
     fun removeBot(botName: BotName) {
         if (phase != GamePhase.LOBBY && phase != GamePhase.STARTING) return
         val player = players.find { it.isBot && it.botName == botName }?.botOrNull ?: return
@@ -481,6 +483,7 @@ class Game(
 
         sabotageManager.onDisconnect(player)
 
+        @NMS
         if (phase.onDisconnectRemove) {
             val packet = ClientboundPlayerInfoRemovePacket(listOf(player.uuid))
             for (online in Bukkit.getOnlinePlayers()) {
@@ -739,6 +742,7 @@ class Game(
 
         val toRemove = playerList.filter { it.isBot || it.player?.isOnline != true }.map { it.uuid }
 
+        @NMS
         if (toRemove.isNotEmpty()) {
             val packet = ClientboundPlayerInfoRemovePacket(toRemove)
             for (online in Bukkit.getOnlinePlayers()) {

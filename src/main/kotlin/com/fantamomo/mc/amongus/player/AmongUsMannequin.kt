@@ -2,6 +2,7 @@ package com.fantamomo.mc.amongus.player
 
 import com.fantamomo.mc.amongus.data.AmongUsDebug
 import com.fantamomo.mc.amongus.manager.EntityManager
+import com.fantamomo.mc.amongus.util.internal.NMS
 import io.papermc.paper.datacomponent.item.ResolvableProfile
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.util.debug.DebugValueSource
@@ -10,6 +11,7 @@ import net.minecraft.world.entity.decoration.Mannequin
 import org.bukkit.craftbukkit.CraftWorld
 import org.bukkit.event.entity.CreatureSpawnEvent
 
+@NMS
 class AmongUsMannequin internal constructor(
     val controller: MannequinController
 ) : Mannequin(EntityTypes.MANNEQUIN, (controller.owner.game.world as CraftWorld).handle) {

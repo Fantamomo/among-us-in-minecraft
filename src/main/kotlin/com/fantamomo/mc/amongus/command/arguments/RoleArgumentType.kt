@@ -2,6 +2,7 @@ package com.fantamomo.mc.amongus.command.arguments
 
 import com.fantamomo.mc.amongus.role.Role
 import com.fantamomo.mc.amongus.role.Team
+import com.fantamomo.mc.amongus.util.internal.NMS
 import com.mojang.brigadier.LiteralMessage
 import com.mojang.brigadier.StringReader
 import com.mojang.brigadier.arguments.StringArgumentType
@@ -28,6 +29,7 @@ class RoleArgumentType(private val roles: Collection<Role<*, *>>) : CustomArgume
         val input = builder.remainingLowerCase
         for (role in roles) {
             if (!role.id.startsWith(input, ignoreCase = true)) continue
+            @NMS
             builder.suggest(role.id, AdventureComponent(role.name))
         }
         return builder.buildFuture()

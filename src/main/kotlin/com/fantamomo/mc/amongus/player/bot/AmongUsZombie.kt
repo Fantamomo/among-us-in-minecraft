@@ -3,6 +3,7 @@ package com.fantamomo.mc.amongus.player.bot
 import com.fantamomo.mc.amongus.data.AmongUsDebug
 import com.fantamomo.mc.amongus.manager.EntityManager
 import com.fantamomo.mc.amongus.player.util.registerDebugValues
+import com.fantamomo.mc.amongus.util.internal.NMS
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.util.debug.DebugValueSource
 import net.minecraft.world.DifficultyInstance
@@ -17,6 +18,7 @@ import org.bukkit.craftbukkit.CraftWorld
 import org.bukkit.craftbukkit.entity.CraftZombie
 import org.bukkit.event.entity.CreatureSpawnEvent
 
+@NMS
 class AmongUsZombie internal constructor(val controller: BotController, level: ServerLevel) :
     Zombie(EntityTypes.ZOMBIE, level) {
 

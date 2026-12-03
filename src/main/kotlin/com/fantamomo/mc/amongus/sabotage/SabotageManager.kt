@@ -46,6 +46,7 @@ class SabotageManager(private val game: Game) {
     val supportedSabotages: Map<SabotageType<*, *>, Sabotage<*, *>> =
         SabotageType.types.mapNotNull { it.create(game) }.associateBy { it.sabotageType }
 
+    @NMS
     private val fakeWordBorder = WorldBorder().apply {
         warningTime = 2
         warningBlocks = 300000000

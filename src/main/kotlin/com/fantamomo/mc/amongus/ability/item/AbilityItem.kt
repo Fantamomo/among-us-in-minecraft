@@ -5,6 +5,7 @@ import com.fantamomo.mc.amongus.ability.AssignedAbility
 import com.fantamomo.mc.amongus.player.bot.AmongUsZombie
 import com.fantamomo.mc.amongus.player.internal
 import com.fantamomo.mc.amongus.util.CustomPersistentDataTypes
+import com.fantamomo.mc.amongus.util.internal.NMS
 import net.kyori.adventure.text.Component
 import net.minecraft.world.entity.ai.goal.GoalSelector
 import org.bukkit.NamespacedKey
@@ -62,6 +63,7 @@ abstract class AbilityItem(val ability: AssignedAbility<*, *>, val id: String) {
     }
 
     open fun startCooldown() {}
+    @NMS
     open fun registerGoals(gs: GoalSelector, zombie: AmongUsZombie) {}
 
     companion object {

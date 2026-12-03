@@ -1,10 +1,12 @@
 package com.fantamomo.mc.amongus.player.bot.goals
 
 import com.fantamomo.mc.amongus.player.bot.AmongUsZombie
+import com.fantamomo.mc.amongus.util.internal.NMS
 import net.minecraft.world.entity.ai.goal.Goal
 import org.bukkit.craftbukkit.entity.CraftEntity
 import java.util.*
 
+@NMS
 class LookAtTaskGoal(
     private val mob: AmongUsZombie,
 ) : Goal() {

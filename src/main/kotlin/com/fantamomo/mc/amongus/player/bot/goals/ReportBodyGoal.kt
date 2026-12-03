@@ -5,12 +5,14 @@ import com.fantamomo.mc.amongus.manager.MeetingManager
 import com.fantamomo.mc.amongus.player.AmongUsPlayer
 import com.fantamomo.mc.amongus.player.bot.AmongUsZombie
 import com.fantamomo.mc.amongus.role.neutral.CannibalRole
+import com.fantamomo.mc.amongus.util.internal.NMS
 import net.minecraft.core.BlockPos
 import net.minecraft.world.entity.ai.goal.target.TargetGoal
 import org.bukkit.craftbukkit.entity.CraftMannequin
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 
+@NMS
 class ReportBodyGoal(val zombie: AmongUsZombie) : TargetGoal(zombie, true), CustomGoalDebugName {
     val player = zombie.controller.player
 

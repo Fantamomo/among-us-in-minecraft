@@ -1,6 +1,7 @@
 package com.fantamomo.mc.amongus.util
 
 import com.fantamomo.mc.amongus.AmongUs
+import com.fantamomo.mc.amongus.util.internal.NMS
 import org.apache.logging.log4j.Level
 import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Marker
@@ -33,6 +34,7 @@ import kotlin.uuid.Uuid
  *
  * These messages are logged in [net.minecraft.stats.ServerRecipeBook.loadRecipes].
  */
+@NMS
 object LogFilter {
     private const val START =
         "Tried to load unrecognized recipe: ResourceKey[minecraft:recipe / amongus:meeting/voting/"

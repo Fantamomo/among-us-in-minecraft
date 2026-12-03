@@ -18,6 +18,7 @@ import com.fantamomo.mc.amongus.role.Role
 import com.fantamomo.mc.amongus.role.Team
 import com.fantamomo.mc.amongus.settings.SettingsKey
 import com.fantamomo.mc.amongus.task.Task
+import com.fantamomo.mc.amongus.util.internal.NMS
 import com.fantamomo.mc.brigadier.*
 import com.mojang.brigadier.arguments.BoolArgumentType
 import com.mojang.brigadier.arguments.IntegerArgumentType
@@ -150,6 +151,7 @@ private fun PaperCommand.botGameCommand() = literal("bot") {
 
                 val botPlayer = game.players.first { it.isBot && it.botName == botName }
 
+                @NMS
                 val navigation = botPlayer.bot.controller.handle.navigation
                 navigation.paused = !navigation.paused
 

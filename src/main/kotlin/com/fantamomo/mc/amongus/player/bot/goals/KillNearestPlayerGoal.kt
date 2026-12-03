@@ -8,11 +8,13 @@ import com.fantamomo.mc.amongus.player.bot.AmongUsZombie
 import com.fantamomo.mc.amongus.player.isAlive
 import com.fantamomo.mc.amongus.role.Team
 import com.fantamomo.mc.amongus.settings.SettingsKey
+import com.fantamomo.mc.amongus.util.internal.NMS
 import net.minecraft.world.entity.ai.goal.Goal
 import net.minecraft.world.entity.ai.targeting.TargetingConditions
 import java.util.*
 import kotlin.time.Duration
 
+@NMS
 class KillNearestPlayerGoal(
     private val mob: AmongUsZombie,
     private val ability: KillAbility.AssignedKillAbility,
