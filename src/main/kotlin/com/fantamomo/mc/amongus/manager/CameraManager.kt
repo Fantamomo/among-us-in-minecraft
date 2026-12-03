@@ -10,7 +10,7 @@ import com.fantamomo.mc.amongus.game.Game
 import com.fantamomo.mc.amongus.languages.component
 import com.fantamomo.mc.amongus.player.HumanAmongUsPlayer
 import com.fantamomo.mc.amongus.settings.SettingsKey
-import com.fantamomo.mc.amongus.util.GameProvider
+import com.fantamomo.mc.amongus.util.HasGame
 import com.fantamomo.mc.amongus.util.TickContext
 import com.fantamomo.mc.amongus.util.internal.NMS
 import com.fantamomo.mc.amongus.util.log.elements.CameraActionElements
@@ -21,7 +21,7 @@ import org.bukkit.craftbukkit.entity.CraftPlayer
 import org.bukkit.entity.ArmorStand
 import kotlin.uuid.Uuid
 
-class CameraManager(override val game: Game) : GameProvider {
+class CameraManager(override val game: Game) : HasGame {
     private val cameras: List<Camera> = game.area.cams.map { Camera(it.key, it.value) }
 
     private val playersInCamera: MutableList<CameraPlayer> = mutableListOf()

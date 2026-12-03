@@ -1,7 +1,7 @@
 package com.fantamomo.mc.amongus.player.bot.nav
 
 import com.fantamomo.mc.amongus.game.Game
-import com.fantamomo.mc.amongus.util.GameProvider
+import com.fantamomo.mc.amongus.util.HasGame
 import com.fantamomo.mc.amongus.util.internal.NMS
 import net.minecraft.core.BlockPos
 import net.minecraft.tags.BlockTags
@@ -17,7 +17,7 @@ import kotlin.math.abs
 
 // some code in this file was written with the help of AI, some was copied and modified from nms
 @NMS
-class NavGraphBuilder(override val game: Game) : GameProvider {
+class NavGraphBuilder(override val game: Game) : HasGame {
 
     fun build(): NavGraph {
         val area = game.area

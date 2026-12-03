@@ -17,7 +17,7 @@ import com.fantamomo.mc.amongus.player.isBot
 import com.fantamomo.mc.amongus.sabotage.SabotageType
 import com.fantamomo.mc.amongus.settings.SettingsKey
 import com.fantamomo.mc.amongus.task.TaskState
-import com.fantamomo.mc.amongus.util.GameProvider
+import com.fantamomo.mc.amongus.util.HasGame
 import com.fantamomo.mc.amongus.util.translateTo
 import com.fantamomo.mc.amongus.util.wrapComponent
 import io.papermc.paper.scoreboard.numbers.NumberFormat
@@ -45,7 +45,7 @@ import org.bukkit.scoreboard.DisplaySlot
  * @author Fantamomo
  * @since 1.0-SNAPSHOT
  */
-class ScoreboardManager(override val game: Game) : GameProvider {
+class ScoreboardManager(override val game: Game) : HasGame {
 
     private val scoreboards = mutableMapOf<HumanAmongUsPlayer, AmongUsScoreboard>()
 

@@ -3,10 +3,10 @@ package com.fantamomo.mc.amongus.sabotage
 import com.fantamomo.mc.amongus.game.Game
 import com.fantamomo.mc.amongus.manager.waypoint.WaypointManager
 import com.fantamomo.mc.amongus.player.AmongUsPlayer
-import com.fantamomo.mc.amongus.util.GameProvider
+import com.fantamomo.mc.amongus.util.HasGame
 import net.kyori.adventure.text.Component
 
-interface Sabotage<S : SabotageType<S, A>, A : Sabotage<S, A>> : GameProvider {
+interface Sabotage<S : SabotageType<S, A>, A : Sabotage<S, A>> : HasGame {
     override val game: Game
     val sabotageType: S
     val waypoints: Set<WaypointManager.Waypoint>

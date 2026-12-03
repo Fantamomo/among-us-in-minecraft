@@ -5,7 +5,7 @@ import com.fantamomo.mc.amongus.events.PlayerAmongUsEvent
 import com.fantamomo.mc.amongus.game.Game
 import com.fantamomo.mc.amongus.player.HumanAmongUsPlayer
 import com.fantamomo.mc.amongus.statistics.CounterStatistic
-import com.fantamomo.mc.amongus.util.GameProvider
+import com.fantamomo.mc.amongus.util.HasGame
 import org.slf4j.LoggerFactory
 
 /**
@@ -29,7 +29,7 @@ import org.slf4j.LoggerFactory
 class AdvancementListenerScope<AA : AssignedAdvancement<*, *>> internal constructor(
     val assigned: AA,
     val player: HumanAmongUsPlayer,
-) : GameProvider {
+) : HasGame {
     override val game: Game = player.game
 
     private val disposers = mutableListOf<() -> Unit>()

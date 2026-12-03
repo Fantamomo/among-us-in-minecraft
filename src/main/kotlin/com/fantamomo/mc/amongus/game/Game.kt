@@ -76,7 +76,7 @@ class Game(
     area: GameArea,
     val world: World,
     val maxPlayers: Int = DEFAULT_MAX_PLAYERS
-) : GameProvider {
+) : HasGame {
     val area: GameArea
 
     val uuid: Uuid = Uuid.random()

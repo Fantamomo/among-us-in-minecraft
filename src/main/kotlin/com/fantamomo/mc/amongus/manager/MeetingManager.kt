@@ -22,7 +22,7 @@ import com.fantamomo.mc.amongus.role.crewmates.MayorRole
 import com.fantamomo.mc.amongus.role.imposters.WitchRole
 import com.fantamomo.mc.amongus.settings.SettingsKey
 import com.fantamomo.mc.amongus.util.Cooldown
-import com.fantamomo.mc.amongus.util.GameProvider
+import com.fantamomo.mc.amongus.util.HasGame
 import com.fantamomo.mc.amongus.util.internal.NMS
 import com.fantamomo.mc.amongus.util.log.elements.MeetingActionElement
 import com.fantamomo.mc.amongus.util.sendComponent
@@ -62,7 +62,7 @@ import kotlin.time.DurationUnit
  * @author Fantamomo
  * @since 1.0-SNAPSHOT
  */
-class MeetingManager(override val game: Game) : GameProvider {
+class MeetingManager(override val game: Game) : HasGame {
 
     var meeting: Meeting? = null
         private set

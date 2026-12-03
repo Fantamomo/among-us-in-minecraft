@@ -12,14 +12,13 @@ import com.fantamomo.mc.amongus.player.isAlive
 import com.fantamomo.mc.amongus.player.isHuman
 import com.fantamomo.mc.amongus.role.RoleDescriptionPromptProvider
 import com.fantamomo.mc.amongus.role.crewmates.MayorRole
-import com.fantamomo.mc.amongus.util.GameProvider
+import com.fantamomo.mc.amongus.util.HasGame
 import com.fantamomo.mc.amongus.util.coroutines.toLineFlow
 import com.fantamomo.mc.amongus.util.sendComponent
 import com.fantamomo.mc.amongus.util.toSmartString
 import io.ktor.util.collections.*
 import kotlinx.coroutines.*
 import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import org.slf4j.LoggerFactory
 import kotlin.math.exp
 import kotlin.random.Random
@@ -28,7 +27,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.DurationUnit
 import kotlin.time.Instant
 
-class MeetingAiService(override val game: Game) : GameProvider {
+class MeetingAiService(override val game: Game) : HasGame {
     private val logger = LoggerFactory.getLogger("MeetingAiService")
     private val botAnswerChance: MutableMap<BotAmongUsPlayer, AnswerChance> = ConcurrentMap()
 

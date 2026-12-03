@@ -2,10 +2,10 @@ package com.fantamomo.mc.amongus.settings
 
 import com.fantamomo.mc.amongus.data.AmongUsDebug
 import com.fantamomo.mc.amongus.game.Game
-import com.fantamomo.mc.amongus.util.GameProvider
+import com.fantamomo.mc.amongus.util.HasGame
 import com.fantamomo.mc.amongus.util.log.elements.GameActionElements
 
-class Settings(override val game: Game) : GameProvider {
+class Settings(override val game: Game) : HasGame {
     private val data: MutableMap<String, Any> = mutableMapOf()
     private val recentlyChanged: MutableList<SettingsKey<*, *>> = mutableListOf()
 

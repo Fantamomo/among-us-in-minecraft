@@ -357,7 +357,7 @@ object AdvancementManager {
         override val player: HumanAmongUsPlayer,
         val advancement: SequencedAdvancement,
         val assigned: SequencedAdvancement.AssignedSequencedAdvancement,
-    ) : SequenceHost, SequenceSupervisor.Listener, GameProvider {
+    ) : SequenceHost, SequenceSupervisor.Listener, HasGame {
 
         val supervisor = SequenceSupervisor(advancement.runner, this, this)
 

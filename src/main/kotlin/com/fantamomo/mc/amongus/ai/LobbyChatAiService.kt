@@ -5,7 +5,7 @@ import com.fantamomo.mc.amongus.data.AmongUsDebug
 import com.fantamomo.mc.amongus.game.Game
 import com.fantamomo.mc.amongus.game.GamePhase
 import com.fantamomo.mc.amongus.player.*
-import com.fantamomo.mc.amongus.util.GameProvider
+import com.fantamomo.mc.amongus.util.HasGame
 import com.fantamomo.mc.amongus.util.coroutines.ServerThread
 import com.fantamomo.mc.amongus.util.coroutines.toLineFlow
 import kotlinx.coroutines.*
@@ -19,7 +19,7 @@ import kotlin.random.Random
 import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalAtomicApi::class)
-class LobbyChatAiService(override val game: Game) : GameProvider {
+class LobbyChatAiService(override val game: Game) : HasGame {
 
     private val logger = LoggerFactory.getLogger("LobbyDirectorAI")
     private val scope = CoroutineScope(SupervisorJob(AmongUs.scope.coroutineContext.job))

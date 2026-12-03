@@ -2,10 +2,10 @@ package com.fantamomo.mc.amongus.manager
 
 import com.fantamomo.mc.amongus.events.AmongUsEvent
 import com.fantamomo.mc.amongus.game.Game
-import com.fantamomo.mc.amongus.util.GameProvider
+import com.fantamomo.mc.amongus.util.HasGame
 import org.slf4j.LoggerFactory
 
-class EventManager(override val game: Game) : GameProvider {
+class EventManager(override val game: Game) : HasGame {
     private val listeners: MutableMap<Class<out AmongUsEvent>, MutableList<(AmongUsEvent) -> Unit>> = mutableMapOf()
 
     private var gameStopped = false
