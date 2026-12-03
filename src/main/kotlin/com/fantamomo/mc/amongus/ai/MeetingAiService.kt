@@ -292,7 +292,7 @@ class MeetingAiService(override val game: Game) : HasGame {
         return AiPrompts.roleDescriptions[role.definition]?.raw ?: AiPrompts.teams[team]?.raw ?: ""
     }
 
-    private suspend fun executeCommand(bot: BotAmongUsPlayer, command: String, meeting: MeetingManager.Meeting) {
+    private fun executeCommand(bot: BotAmongUsPlayer, command: String, meeting: MeetingManager.Meeting) {
         if (AmongUsDebug.DebugValues.LOG_AI_RESPONSE.isEnabled()) {
             logger.info("Meeting: Bot ${bot.name}: $command")
         }
