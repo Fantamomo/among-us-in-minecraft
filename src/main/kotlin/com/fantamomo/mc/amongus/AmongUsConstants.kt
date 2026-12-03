@@ -1,6 +1,7 @@
 package com.fantamomo.mc.amongus
 
 import com.fantamomo.mc.amongus.data.AmongUsDebug
+import com.fantamomo.mc.amongus.manager.EntityManager.dispose
 import com.fantamomo.mc.amongus.util.JarType
 import com.fantamomo.mc.amongus.util.classExists
 import org.bukkit.configuration.file.YamlConfiguration
@@ -23,6 +24,17 @@ import kotlin.io.path.exists
  */
 @Suppress("PropertyName")
 sealed interface AmongUsConstants {
+    /**
+     * Represents a unique identifier for the current runtime session.
+     *
+     * This ID must be a [Long] which must be unique under all session (past and future)
+     * E.g. removing entities from previous sessions in cases where the [dispose] function is not called or
+     *      removing items from the inventory of players from previous games.
+     *
+     * @see com.fantamomo.mc.amongus.listeners.EntityListener.onLoadEntities
+     */
+    val CURRENT_RUNTIME_ID: Long
+
     /**
      * Represents whether the plugin is running in development mode.
      *
@@ -57,6 +69,7 @@ sealed interface AmongUsConstants {
         private val impl: Impl
             get() = delegate ?: throw IllegalStateException("AmongUsConstants not initialized")
 
+        override val CURRENT_RUNTIME_ID get() = impl.CURRENT_RUNTIME_ID
         override val IN_DEVELOPMENT get() = impl.IN_DEVELOPMENT
         override val GIT_HASH get() = impl.GIT_HASH
         override val JAR_TYPE get() = impl.JAR_TYPE
@@ -93,6 +106,7 @@ sealed interface AmongUsConstants {
                 }
             }
 
+            override val CURRENT_RUNTIME_ID: Long = System.currentTimeMillis()
             override val IN_DEVELOPMENT by lazy { dataDirectory.resolve(AmongUsDebug.DEBUG_FILE_NAME).exists() }
             override val GIT_HASH by lazy { paperPluginYml?.getString("git-hash") }
             override val JAR_TYPE by lazy { manifest?.mainAttributes?.getValue("Jar-Type")?.let(JarType::get) ?: JarType.UNKNOWN }

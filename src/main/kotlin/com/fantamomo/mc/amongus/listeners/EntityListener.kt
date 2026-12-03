@@ -1,6 +1,7 @@
 package com.fantamomo.mc.amongus.listeners
 
-import com.fantamomo.mc.amongus.manager.EntityManager
+import com.fantamomo.mc.amongus.AmongUsConstants
+import com.fantamomo.mc.amongus.manager.RUNTIME_ID_KEY
 import com.fantamomo.mc.amongus.player.bot.AmongUsZombie
 import com.fantamomo.mc.amongus.util.internal.NMS
 import org.bukkit.craftbukkit.entity.CraftZombie
@@ -18,9 +19,9 @@ object EntityListener : Listener {
         val entities = event.entities
         for (entity in entities) {
             val pdc = entity.persistentDataContainer
-            if (!pdc.has(EntityManager.RUNTIME_ID_KEY)) continue
-            val runtimeId = pdc.get(EntityManager.RUNTIME_ID_KEY, PersistentDataType.LONG)
-            if (runtimeId != EntityManager.CURRENT_RUNTIME_ID) {
+            if (!pdc.has(RUNTIME_ID_KEY)) continue
+            val runtimeId = pdc.get(RUNTIME_ID_KEY, PersistentDataType.LONG)
+            if (runtimeId != AmongUsConstants.CURRENT_RUNTIME_ID) {
                 entity.remove()
             }
         }
