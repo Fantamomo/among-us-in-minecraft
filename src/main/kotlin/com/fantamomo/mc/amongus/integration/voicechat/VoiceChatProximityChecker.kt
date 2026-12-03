@@ -854,7 +854,7 @@ object VoiceChatProximityChecker {
                     val min = boxes[i + axis]
                     val max = boxes[i + axis + 3]
                     if (abs(d) < 1.0E-12) {
-                        if (o < min || o > max) { hit = false; break }
+                        if (o !in min..max) { hit = false; break }
                     } else {
                         var t1 = (min - o) / d
                         var t2 = (max - o) / d
@@ -1007,7 +1007,7 @@ object VoiceChatProximityChecker {
         }
 
         fun get(x: Int, y: Int, z: Int): Acoustic {
-            if (y < minY || y >= maxY) return Acoustic.AIR
+            if (y !in minY..<maxY) return Acoustic.AIR
             val key = pack(x, y, z)
             val mask = keys.size - 1
             var i = mix(key) and mask
