@@ -89,8 +89,6 @@ class Game(
 
     override val game: Game get() = this
 
-    val navGraph: NavGraph
-
     // first init block
     init {
         require(area.isValid()) { "Area ${area.name} is not valid" }
@@ -205,9 +203,10 @@ class Game(
     var voiceChatGroupChanges: Boolean = false
         private set
 
+    val navGraph: NavGraph = NavGraphBuilder(this).build()
+
     // second init block
     init {
-        navGraph = NavGraphBuilder(this).build()
         if (voiceChatEnabled) {
             voiceChatGroup = AmongUsVoiceChatPlugin.getVoiceChatApi()
                 .groupBuilder()
