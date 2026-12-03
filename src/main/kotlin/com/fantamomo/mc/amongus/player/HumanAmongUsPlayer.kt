@@ -71,6 +71,7 @@ class HumanAmongUsPlayer internal constructor(
 
     val persistencePlayerData = PlayerDataManager.get(uuid.toKotlinUuid())
 
+    @Suppress("PropertyName")
     internal var _wardrobeMannequin: Any? = NOT_SPAWNED
 
     var wardrobeMannequin: Mannequin?
