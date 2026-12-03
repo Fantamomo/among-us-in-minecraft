@@ -10,6 +10,7 @@ import com.fantamomo.mc.amongus.manager.waypoint.FixedWaypointPosProvider
 import com.fantamomo.mc.amongus.manager.waypoint.WaypointManager
 import com.fantamomo.mc.amongus.player.*
 import com.fantamomo.mc.amongus.settings.SettingsKey
+import com.fantamomo.mc.amongus.util.GameProvider
 import com.fantamomo.mc.amongus.util.TickContext
 import com.fantamomo.mc.amongus.util.getClosestLocationOnLine
 import com.fantamomo.mc.amongus.util.internal.EntityIdManager
@@ -29,7 +30,7 @@ import kotlin.math.roundToInt
 import kotlin.uuid.Uuid
 
 
-class VentManager(val game: Game) {
+class VentManager(override val game: Game) : GameProvider {
     val vents: MutableList<Vent> =
         game.area.vents.flatMapTo(mutableListOf()) { group -> group.vents.map { Vent(group.id, it, false) } }
     val ventsById: MutableMap<Uuid, Vent> = vents.associateByTo(mutableMapOf()) { it.uuid }

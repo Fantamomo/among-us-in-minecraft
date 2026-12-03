@@ -4,6 +4,7 @@ import com.fantamomo.mc.amongus.game.Game
 import com.fantamomo.mc.amongus.manager.MeetingManager
 import com.fantamomo.mc.amongus.player.info.DeadReason
 import com.fantamomo.mc.amongus.player.isAlive
+import com.fantamomo.mc.amongus.util.GameProvider
 import com.fantamomo.mc.amongus.util.log.ActionLog
 import com.fantamomo.mc.amongus.util.log.elements.GameActionElements
 import com.fantamomo.mc.amongus.util.log.elements.MeetingActionElement
@@ -15,7 +16,7 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import java.util.*
 import kotlin.time.DurationUnit
 
-class AiGameSummarizer(val game: Game) {
+class AiGameSummarizer(override val game: Game) : GameProvider {
     private val alive: MutableList<String> = mutableListOf()
     private val dead: MutableList<String> = mutableListOf()
     private val events: MutableList<String> = mutableListOf()

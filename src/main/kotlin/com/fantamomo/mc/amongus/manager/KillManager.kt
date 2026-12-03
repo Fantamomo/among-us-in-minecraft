@@ -13,6 +13,7 @@ import com.fantamomo.mc.amongus.role.crewmates.TheDamnedRole
 import com.fantamomo.mc.amongus.role.imposters.WitchRole
 import com.fantamomo.mc.amongus.role.neutral.CannibalRole.AssignedCannibalRole
 import com.fantamomo.mc.amongus.settings.SettingsKey
+import com.fantamomo.mc.amongus.util.GameProvider
 import com.fantamomo.mc.amongus.util.log.elements.CustomAbilityActionElements
 import com.fantamomo.mc.amongus.util.log.elements.PlayerActionElements
 import io.papermc.paper.datacomponent.item.ResolvableProfile
@@ -27,7 +28,7 @@ import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
 import kotlin.time.Clock
 
-class KillManager(val game: Game) {
+class KillManager(override val game: Game) : GameProvider {
     internal val corpses: MutableList<Corpse> = mutableListOf()
 
     fun showCorpse(owner: AmongUsPlayer, location: Location) {

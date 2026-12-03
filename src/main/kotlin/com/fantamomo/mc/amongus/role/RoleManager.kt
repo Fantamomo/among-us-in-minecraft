@@ -3,12 +3,13 @@ package com.fantamomo.mc.amongus.role
 import com.fantamomo.mc.amongus.game.Game
 import com.fantamomo.mc.amongus.player.*
 import com.fantamomo.mc.amongus.settings.SettingsKey
+import com.fantamomo.mc.amongus.util.GameProvider
 import com.fantamomo.mc.amongus.util.TickContext
 import com.fantamomo.mc.amongus.util.log.elements.AssignActionElements
 import org.slf4j.LoggerFactory
 import kotlin.random.Random
 
-class RoleManager(private val game: Game, private val random: Random = Random.Default) {
+class RoleManager(override val game: Game, private val random: Random = Random.Default) : GameProvider {
 
     private val forcedRoles: MutableMap<AbstractAmongUsPlayer, Role<*, *>> = mutableMapOf()
     private val blockedRoles: MutableMap<AbstractAmongUsPlayer, MutableSet<Role<*, *>>> = mutableMapOf()

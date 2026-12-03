@@ -3,6 +3,7 @@ package com.fantamomo.mc.amongus.manager.waypoint
 import com.fantamomo.mc.amongus.game.Game
 import com.fantamomo.mc.amongus.manager.ActionBarManager
 import com.fantamomo.mc.amongus.player.HumanAmongUsPlayer
+import com.fantamomo.mc.amongus.util.GameProvider
 import com.fantamomo.mc.amongus.util.internal.NMS
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.ComponentLike
@@ -17,7 +18,7 @@ import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.sqrt
 
-class WaypointManager(val game: Game) {
+class WaypointManager(override val game: Game) : GameProvider {
     private val waypointData: MutableSet<WaypointData> = mutableSetOf()
 
     private inner class WaypointData(

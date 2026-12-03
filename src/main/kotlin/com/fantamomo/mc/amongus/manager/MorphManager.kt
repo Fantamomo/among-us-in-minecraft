@@ -13,6 +13,7 @@ import com.fantamomo.mc.amongus.player.*
 import com.fantamomo.mc.amongus.settings.SettingsKey
 import com.fantamomo.mc.amongus.task.GuiAssignedTask
 import com.fantamomo.mc.amongus.util.CustomPersistentDataTypes
+import com.fantamomo.mc.amongus.util.GameProvider
 import com.fantamomo.mc.amongus.util.internal.MorphSkinManager
 import com.fantamomo.mc.amongus.util.log.elements.MorphActionElements
 import com.fantamomo.mc.amongus.util.textComponent
@@ -35,7 +36,7 @@ import kotlin.time.Instant
 import kotlin.uuid.toJavaUuid
 import kotlin.uuid.toKotlinUuid
 
-class MorphManager(val game: Game) {
+class MorphManager(override val game: Game) : GameProvider {
     private val morphs: MutableMap<AmongUsPlayer, MorphedPlayer> = mutableMapOf()
     private val morphsToRemove: MutableSet<AmongUsPlayer> = mutableSetOf()
     private var camouflageStart: Instant? = null

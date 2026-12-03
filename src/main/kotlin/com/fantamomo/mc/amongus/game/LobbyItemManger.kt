@@ -14,6 +14,7 @@ import com.fantamomo.mc.amongus.player.WardrobeInventory
 import com.fantamomo.mc.amongus.player.isBot
 import com.fantamomo.mc.amongus.settings.SettingsInventory
 import com.fantamomo.mc.amongus.util.CustomPersistentDataTypes
+import com.fantamomo.mc.amongus.util.GameProvider
 import com.fantamomo.mc.amongus.util.TickContext
 import com.fantamomo.mc.amongus.util.log.elements.GameActionElements
 import com.fantamomo.mc.amongus.util.translateTo
@@ -25,7 +26,7 @@ import org.bukkit.inventory.ItemType
 import org.bukkit.inventory.meta.ItemMeta
 
 @Suppress("UnstableApiUsage")
-class LobbyItemManger(val game: Game) {
+class LobbyItemManger(override val game: Game) : GameProvider {
     fun tick(tickContext: TickContext) {
         if (game.phase != GamePhase.LOBBY && game.phase != GamePhase.STARTING) return
 

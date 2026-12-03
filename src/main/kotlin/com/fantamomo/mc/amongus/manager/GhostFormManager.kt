@@ -6,12 +6,13 @@ import com.fantamomo.mc.amongus.events.roles.PhantomExitGhostStateEvent
 import com.fantamomo.mc.amongus.game.Game
 import com.fantamomo.mc.amongus.player.AmongUsPlayer
 import com.fantamomo.mc.amongus.settings.SettingsKey
+import com.fantamomo.mc.amongus.util.GameProvider
 import com.fantamomo.mc.amongus.util.log.elements.GhostFormActionElements
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Instant
 
-class GhostFormManager(val game: Game) {
+class GhostFormManager(override val game: Game) : GameProvider {
     private val players: MutableMap<AmongUsPlayer, GhostPlayer> = mutableMapOf()
 
     class GhostPlayer(

@@ -11,10 +11,7 @@ import com.fantamomo.mc.amongus.player.HumanAmongUsPlayer
 import com.fantamomo.mc.amongus.player.PlayerManager
 import com.fantamomo.mc.amongus.player.humanOrNull
 import com.fantamomo.mc.amongus.player.isBot
-import com.fantamomo.mc.amongus.util.ComponentWrapConfig
-import com.fantamomo.mc.amongus.util.safeCreateDirectories
-import com.fantamomo.mc.amongus.util.ticks
-import com.fantamomo.mc.amongus.util.wrapComponent
+import com.fantamomo.mc.amongus.util.*
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.*
 import net.kyori.adventure.text.Component
@@ -356,11 +353,11 @@ object AdvancementManager {
      * The attempts of one sequenced advancement for one player during one game.
      */
     private class PlayerSequence(
-        val game: Game,
+        override val game: Game,
         override val player: HumanAmongUsPlayer,
         val advancement: SequencedAdvancement,
         val assigned: SequencedAdvancement.AssignedSequencedAdvancement,
-    ) : SequenceHost, SequenceSupervisor.Listener {
+    ) : SequenceHost, SequenceSupervisor.Listener, GameProvider {
 
         val supervisor = SequenceSupervisor(advancement.runner, this, this)
 

@@ -5,6 +5,7 @@ import com.fantamomo.mc.adventure.text.textComponent
 import com.fantamomo.mc.amongus.game.Game
 import com.fantamomo.mc.amongus.player.AmongUsPlayer
 import com.fantamomo.mc.amongus.player.HumanAmongUsPlayer
+import com.fantamomo.mc.amongus.util.GameProvider
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.ComponentLike
 import net.kyori.adventure.text.JoinConfiguration
@@ -13,7 +14,7 @@ import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
 
-class ActionBarManager(private val game: Game) {
+class ActionBarManager(override val game: Game) : GameProvider {
 
     private val bars = mutableMapOf<HumanAmongUsPlayer, ActionBar>()
     private val globalParts = mutableSetOf<ActionBarPart>()

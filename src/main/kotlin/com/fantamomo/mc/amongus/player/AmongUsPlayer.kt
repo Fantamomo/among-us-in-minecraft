@@ -8,6 +8,7 @@ import com.fantamomo.mc.amongus.modification.AssignedModification
 import com.fantamomo.mc.amongus.player.info.DeadReason
 import com.fantamomo.mc.amongus.role.AssignedRole
 import com.fantamomo.mc.amongus.task.TaskManager
+import com.fantamomo.mc.amongus.util.GameProvider
 import com.fantamomo.mc.amongus.util.audience.AudienceHolder
 import org.bukkit.Location
 import org.bukkit.inventory.meta.trim.ArmorTrim
@@ -29,9 +30,9 @@ import kotlin.time.Instant
  * @see HumanAmongUsPlayer
  * @see BotAmongUsPlayer
  */
-sealed interface AmongUsPlayer : AudienceHolder {
+sealed interface AmongUsPlayer : AudienceHolder, GameProvider {
     val uuid: UUID
-    val game: Game
+    override val game: Game
     val name: String
     val locale: Locale
     val profile: PlayerProfile

@@ -76,7 +76,7 @@ class Game(
     area: GameArea,
     val world: World,
     val maxPlayers: Int = DEFAULT_MAX_PLAYERS
-) {
+) : GameProvider {
     val area: GameArea
 
     val uuid: Uuid = Uuid.random()
@@ -86,6 +86,8 @@ class Game(
     val name: String = GameNameGenerator.generate(GameManager.getGames().map { it.name }, maxLength = 13)
 
     val logger = ComponentLogger.logger("Among Us: $code")
+
+    override val game: Game get() = this
 
     val navGraph: NavGraph
 
