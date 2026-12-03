@@ -36,6 +36,7 @@ data class BotName private constructor(val name: String, val textureBase64: Stri
             isAccessible = true
         }
 
+        @Suppress("ObjectPropertyName")
         internal val _all: MutableList<BotName> = mutableListOf()
         val all: List<BotName>
             get() = _all.toList()
