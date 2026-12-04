@@ -1,5 +1,6 @@
 package com.fantamomo.mc.amongus.data
 
+import aws.smithy.kotlin.runtime.util.toNumber
 import com.fantamomo.mc.amongus.AmongUs
 import com.fantamomo.mc.amongus.AmongUsConstants
 import org.slf4j.LoggerFactory
@@ -19,9 +20,9 @@ object AmongUsDebug {
 
     private val debugValues: Set<DebugValues> by lazy(::load)
 
-    init {
+    internal fun mayPrintDebugValues() {
         if (DebugValues.PRINT_DEBUG_VALUES.isEnabled()) {
-            logger.info("Debug values: {}", debugValues.joinToString(", "))
+            logger.info("Debug values: {}", DebugValues.entries.joinToString(", "))
         }
     }
 
