@@ -8,11 +8,15 @@ import com.fantamomo.mc.amongus.util.config.map
 import com.fantamomo.mc.amongus.util.config.mapContent
 import com.fantamomo.mc.amongus.util.internal.MorphSkinManager
 import com.fantamomo.mc.amongus.util.skinblender.VirusSkinBlender
+import io.ktor.http.*
+import org.bukkit.configuration.ConfigurationSection
 import kotlin.time.Duration.Companion.hours
 
 object AmongUsConfig : MainConfig() {
 
-    override fun getConfig() = AmongUs.config
+    private var internalTestingConfigOverride: ConfigurationSection? = null
+
+    override fun getConfig() = internalTestingConfigOverride ?: AmongUs.config
 
     @Suppress("UnusedExpression")
     fun init() {
@@ -25,6 +29,7 @@ object AmongUsConfig : MainConfig() {
         val legacy by boolean("legacy")
             .default(false)
         val commands by stringList("commands")
+            .default(listOf("msg", "tell", "w", "me", "minecraft:tell", "minecraft:msg", "minecraft:w", "minecraft:me"))
     }
 
     object MorphBlender : SubConfigSection("morph-blender") {
@@ -39,12 +44,14 @@ object AmongUsConfig : MainConfig() {
     object Roles : SubConfigSection("roles") {
         val disabled by stringList("disabled")
             .mapContent { it.lowercase() }
+            .default(emptyList())
             .map { it.toSet() }
     }
 
     object Modifications : SubConfigSection("modifications") {
         val disabled by stringList("disabled")
             .mapContent { it.lowercase() }
+            .default(emptyList())
             .map { it.toSet() }
     }
 
@@ -59,14 +66,15 @@ object AmongUsConfig : MainConfig() {
 
     object ActionLogUpload : SubConfigSection("action-log-upload") {
         val enabled by boolean("enabled")
-            .default(false)
+            .default(true)
         val url by string("url")
             .default("https://logs.among-us-in-minecraft.fantamomo.com")
+            .validate { parseUrl(it) != null }
         val sendToPlayers by boolean("send-to-players")
             .default(true)
         val ttl by duration("ttl")
             .validate { it.isPositive() }
-            .default(24.hours)
+            .default(48.hours)
     }
 
     object AI : SubConfigSection("ai") {
@@ -74,9 +82,8 @@ object AmongUsConfig : MainConfig() {
             .default(false)
 
         object Provider : SubConfigSection("provider") {
-            val type by string("type")
-                .default("openrouter")
-                .map { AiProvider.getOrNull(it) }
+            val type by enumeration<AiProvider>("type")
+                .default(AiProvider.OpenRouter)
             val baseUrl by string("base-url")
                 .default("")
             val chatCompletionsPath by string("chat-completions-path")
@@ -86,8 +93,9 @@ object AmongUsConfig : MainConfig() {
             val embeddingsPath by string("embeddings-path")
                 .default("")
         }
+
         val model by string("model")
-            .default("qwen/qwen3-32b")
+            .default("google/gemini-2.5-flash")
             .map { it.split(";") }
 
         val generateGameSummary by boolean("generate-game-summary")
@@ -103,14 +111,14 @@ object AmongUsConfig : MainConfig() {
         val onlyAdmins by boolean("only-admins")
             .default(false)
         val adminIgnoreBotsLimit by boolean("admin-ignore-bots-limit")
-            .default(false)
+            .default(true)
         val maxBotsPerGame by int("max-bots-per-game")
             .default(5)
     }
 
     object VoiceChat : SubConfigSection("voice-chat") {
         val enabled by boolean("enabled")
-            .default(false)
+            .default(true)
         val ignoreVoiceChatInstallation by boolean("ignore-voice-chat-installation")
             .default(false)
 
@@ -134,7 +142,7 @@ object AmongUsConfig : MainConfig() {
         val requireMod by boolean("require-mod")
             .default(false)
         val fallbackToTextChat by boolean("fallback-to-text-chat")
-            .default(false)
+            .default(true)
         val fallbackToTextChatWithBots by boolean("fallback-to-text-chat-with-bots")
             .default(false)
 
