@@ -3,8 +3,9 @@
 package com.fantamomo.mc.amongus.command
 
 import com.fantamomo.mc.amongus.command.Permissions.required
-import com.fantamomo.mc.amongus.command.subcommands.areaCommand
-import com.fantamomo.mc.amongus.command.subcommands.settingsCommand
+import com.fantamomo.mc.amongus.command.subcommands.admin.areaCommand
+import com.fantamomo.mc.amongus.command.subcommands.admin.settingsCommand
+import com.fantamomo.mc.amongus.command.subcommands.gameCommand
 
 val AmongUsAdminCommand = paperCommand("amongusadmin") {
     Permissions.ADMIN.required()

@@ -1,4 +1,4 @@
-package com.fantamomo.mc.amongus.command.subcommands
+package com.fantamomo.mc.amongus.command.subcommands.admin
 
 import com.fantamomo.mc.adventure.text.*
 import com.fantamomo.mc.amongus.command.PaperCommand

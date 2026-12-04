@@ -1,4 +1,4 @@
-package com.fantamomo.mc.amongus.command.subcommands
+package com.fantamomo.mc.amongus.command.subcommands.admin
 
 import com.fantamomo.mc.adventure.text.args
 import com.fantamomo.mc.adventure.text.textComponent
@@ -22,6 +22,7 @@ import io.papermc.paper.command.brigadier.argument.resolvers.RotationResolver
 import io.papermc.paper.math.Rotation
 import org.bukkit.Location
 import org.bukkit.entity.Player
+import kotlin.collections.iterator
 
 internal fun PaperCommand.areaCommand() {
     Permissions.AREA.required()

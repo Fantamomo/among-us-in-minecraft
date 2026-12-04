@@ -1,5 +1,6 @@
-package com.fantamomo.mc.amongus.command
+package com.fantamomo.mc.amongus.command.subcommands
 
+import com.fantamomo.mc.amongus.command.PaperCommand
 import com.fantamomo.mc.amongus.command.subcommands.game.*
 import com.fantamomo.mc.amongus.data.AmongUsConfig
 import com.fantamomo.mc.brigadier.literal
