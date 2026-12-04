@@ -1,4 +1,4 @@
-package com.fantamomo.mc.amongus.command.subcommands.game
+package com.fantamomo.mc.amongus.command.subcommands.admin.game
 
 import com.fantamomo.mc.adventure.text.*
 import com.fantamomo.mc.amongus.AmongUs

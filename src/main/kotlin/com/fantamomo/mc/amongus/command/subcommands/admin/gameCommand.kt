@@ -1,12 +1,12 @@
-package com.fantamomo.mc.amongus.command.subcommands
+package com.fantamomo.mc.amongus.command.subcommands.admin
 
 import com.fantamomo.mc.amongus.command.PaperCommand
-import com.fantamomo.mc.amongus.command.subcommands.game.*
+import com.fantamomo.mc.amongus.command.subcommands.admin.game.*
 import com.fantamomo.mc.amongus.data.AmongUsConfig
 import com.fantamomo.mc.brigadier.literal
 
 
-fun PaperCommand.gameCommand() = literal("game") {
+internal fun PaperCommand.gameCommand() = literal("game") {
     createGameCommand()
     joinGameCommand()
     listGameCommand()
