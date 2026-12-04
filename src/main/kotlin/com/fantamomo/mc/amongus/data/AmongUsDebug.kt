@@ -5,7 +5,7 @@ import com.fantamomo.mc.amongus.AmongUsConstants
 import org.slf4j.LoggerFactory
 import java.util.*
 import kotlin.io.path.notExists
-import kotlin.io.path.readLines
+import kotlin.io.path.useLines
 
 /**
  * Singleton object responsible for loading and providing debug configuration values.
@@ -34,10 +34,13 @@ object AmongUsDebug {
         val path = AmongUs.dataPath.resolve(DEBUG_FILE_NAME)
         if (path.notExists()) return emptySet()
         return try {
-            path.readLines()
-                .mapNotNull { line -> line.trim().takeIf { it.isNotEmpty() && !it.startsWith('#') } }
-                .mapNotNull { DebugValues.getOrNull(it) }
-                .run { if (isEmpty()) emptySet() else EnumSet.copyOf(this) }
+            path.useLines { sequence ->
+                sequence
+                    .mapNotNull { line -> line.trim().takeIf { it.isNotEmpty() && !it.startsWith('#') } }
+                    .mapNotNull { DebugValues.getOrNull(it) }
+                    .toSet()
+                    .run { if (isEmpty()) emptySet() else EnumSet.copyOf(this) }
+            }
         } catch (_: Exception) {
             // ignore any exceptions
             emptySet()
