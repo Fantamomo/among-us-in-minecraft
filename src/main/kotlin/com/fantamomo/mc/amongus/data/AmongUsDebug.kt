@@ -129,7 +129,16 @@ object AmongUsDebug {
          * This **not** includes the [com.fantamomo.mc.amongus.settings.SettingsKey.DEV.DO_WIN_CHECK],
          * because this is already done via [DEFAULT_DISABLE_WIN_CHECK]
          */
-        SET_SETTING_VALUES_FOR_DEBUG;
+        SET_SETTING_VALUES_FOR_DEBUG,
+
+        /**
+         * Shows all the current activated sequenced advancements in the scoreboard.
+         *
+         * E.g. on what they are waiting, which ones, etc.
+         *
+         * Might show a lot of information, and exposes things that are not meant to be exposed.
+         */
+        SHOW_ADVANCEMENT_SEQUENCED_IN_SCOREBOARD;
 
         fun isEnabled() = isEnabled(this)
 

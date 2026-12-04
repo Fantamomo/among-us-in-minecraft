@@ -133,6 +133,10 @@ class AdvancementSequence internal constructor(
         rootFiber?.rootScope?.cancel(SequenceStoppedException())
     }
 
+    /** What every running fiber of this sequence is currently doing (innermost part last), for debugging. */
+    internal val runningParts: List<List<AdvancementSequencePart>>
+        get() = fibers.filter { !it.isFinished }.map { it.parts.toList() }
+
     /** What every fiber of this sequence is currently doing, for logs and debugging. */
     fun describe(): String = if (fibers.isEmpty()) "finished ($result)" else fibers.joinToString()
 

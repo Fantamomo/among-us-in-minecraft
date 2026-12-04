@@ -135,6 +135,10 @@ object AdvancementManager {
         }
     }
 
+    /** The sequence supervisors of [player] in [game], only for debugging. */
+    internal fun sequenceSupervisors(game: Game, player: HumanAmongUsPlayer): List<SequenceSupervisor> =
+        supervisorsByGame[game].orEmpty().filter { it.player.uuid == player.uuid }.map { it.supervisor }
+
     fun gameEnd(game: Game) {
         activeListenersByGame.remove(game)?.forEach(::stopListener)
         supervisorsByGame.remove(game)?.forEach { it.supervisor.stop() }
