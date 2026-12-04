@@ -2,126 +2,152 @@ package com.fantamomo.mc.amongus.data
 
 import com.fantamomo.mc.amongus.AmongUs
 import com.fantamomo.mc.amongus.ai.AiProvider
+import com.fantamomo.mc.amongus.data.classes.DisconnectBehavior
+import com.fantamomo.mc.amongus.util.config.MainConfig
+import com.fantamomo.mc.amongus.util.config.map
+import com.fantamomo.mc.amongus.util.config.mapContent
 import com.fantamomo.mc.amongus.util.internal.MorphSkinManager
 import com.fantamomo.mc.amongus.util.skinblender.VirusSkinBlender
-import org.bukkit.configuration.ConfigurationSection
-import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
 
-object AmongUsConfig {
+object AmongUsConfig : MainConfig() {
 
-    private val config = AmongUs.config
-
-    open class ConfigSection(vararg sectionId: String) {
-        val section = sectionId.fold(config as ConfigurationSection) { acc, id ->
-            acc.getConfigurationSection(id) ?: acc.createSection(id)
-        }
-    }
+    override fun getConfig() = AmongUs.config
 
     @Suppress("UnusedExpression")
     fun init() {
         MsgCommandBlocker; MorphBlender; Roles; Modifications; GameCreation; VoiceChat
     }
 
-    object MsgCommandBlocker : ConfigSection("msg-command-blocker") {
-        val disabled = section.getBoolean("disabled", false)
-        val legacy = section.getBoolean("legacy", false)
-        val commands = section.getStringList("commands")
+    object MsgCommandBlocker : SubConfigSection("msg-command-blocker") {
+        val disabled by boolean("disabled")
+            .default(false)
+        val legacy by boolean("legacy")
+            .default(false)
+        val commands by stringList("commands")
     }
 
-    object MorphBlender : ConfigSection("morph-blender") {
-        val enabled = section.getBoolean("enabled", false)
-        val blender = section.getString("blender", VirusSkinBlender.id)
-        val visibility = section.getString("visibility")?.let(MorphSkinManager.Visibility::getOrNull)
-            ?: MorphSkinManager.Visibility.AUTO
+    object MorphBlender : SubConfigSection("morph-blender") {
+        val enabled by boolean("enabled")
+            .default(false)
+        val blender by string("blender")
+            .default(VirusSkinBlender.id)
+        val visibility by enumeration<MorphSkinManager.Visibility>("visibility")
+            .default(MorphSkinManager.Visibility.AUTO)
     }
 
-    object Roles : ConfigSection("roles") {
-        val disabled = section.getStringList("disabled").map { it.lowercase() }.toSet()
+    object Roles : SubConfigSection("roles") {
+        val disabled by stringList("disabled")
+            .mapContent { it.lowercase() }
+            .map { it.toSet() }
     }
 
-    object Modifications : ConfigSection("modifications") {
-        val disabled = section.getStringList("disabled").map { it.lowercase() }.toSet()
+    object Modifications : SubConfigSection("modifications") {
+        val disabled by stringList("disabled")
+            .mapContent { it.lowercase() }
+            .map { it.toSet() }
     }
 
-    object GameCreation : ConfigSection("game-creation") {
-        val everyoneCanCreate = section.getBoolean("everyone-can-create", false)
-        val maxGames = section.getInt("max-games", 10)
-        val ignoreAdmins = section.getBoolean("ignore-admins", true)
+    object GameCreation : SubConfigSection("game-creation") {
+        val everyoneCanCreate by boolean("everyone-can-create")
+            .default(false)
+        val maxGames by int("max-games")
+            .default(10)
+        val ignoreAdmins by boolean("ignore-admins")
+            .default(true)
     }
 
-    object ActionLogUpload : ConfigSection("action-log-upload") {
-        val enabled = section.getBoolean("enabled", false)
-        val url =
-            section.getString("url", "http://localhost:29243") // todo: replace with url of the real server when it's up
-        val sendToPlayers = section.getBoolean("send-to-players", true)
-        val ttl = section.getString("ttl", "24h")?.let { Duration.parseOrNull(it) }?.takeIf { it.isPositive() }
+    object ActionLogUpload : SubConfigSection("action-log-upload") {
+        val enabled by boolean("enabled")
+            .default(false)
+        val url by string("url")
+            .default("http://localhost:29243") // todo: replace with url of the real server when it's up
+        val sendToPlayers by boolean("send-to-players")
+            .default(true)
+        val ttl by duration("ttl")
+            .validate { it.isPositive() }
+            .default(24.hours)
     }
 
-    object AI : ConfigSection("ai") {
-        val enabled = section.getBoolean("enabled", false)
+    object AI : SubConfigSection("ai") {
+        val enabled by boolean("enabled")
+            .default(false)
 
-        object Provider : ConfigSection("ai", "provider") {
-            val type = section.getString("type", "openrouter")?.let { AiProvider.getOrNull(it) }
-            val baseUrl = section.getString("base-url", "").orEmpty()
-            val chatCompletionsPath = section.getString("chat-completions-path", "").orEmpty()
-            val modelPath = section.getString("model-path", "").orEmpty()
-            val embeddingsPath = section.getString("embeddings-path", "").orEmpty()
+        object Provider : SubConfigSection("provider") {
+            val type by string("type")
+                .default("openrouter")
+                .map { AiProvider.getOrNull(it) }
+            val baseUrl by string("base-url")
+                .default("")
+            val chatCompletionsPath by string("chat-completions-path")
+                .default("")
+            val modelPath by string("model-path")
+                .default("")
+            val embeddingsPath by string("embeddings-path")
+                .default("")
         }
-        val model = section.getString("model", "qwen/qwen3-32b")!!.split(";")
+        val model by string("model")
+            .default("qwen/qwen3-32b")
+            .map { it.split(";") }
 
-        val generateGameSummary = section.getBoolean("generate-game-summary", true)
-        val latencyWarning = section.getBoolean("latency-warning", true)
+        val generateGameSummary by boolean("generate-game-summary")
+            .default(true)
+        val latencyWarning by boolean("latency-warning")
+            .default(true)
     }
 
-    object Bots : ConfigSection("bots") {
-        val enabled = section.getBoolean("enabled", true)
+    object Bots : SubConfigSection("bots") {
+        val enabled by boolean("enabled")
+            .default(true)
 
-        val onlyAdmins = section.getBoolean("only-admins", false)
-        val adminIgnoreBotsLimit = section.getBoolean("admin-ignore-bots-limit", false)
-        val maxBotsPerGame = section.getInt("max-bots-per-game", 5)
+        val onlyAdmins by boolean("only-admins")
+            .default(false)
+        val adminIgnoreBotsLimit by boolean("admin-ignore-bots-limit")
+            .default(false)
+        val maxBotsPerGame by int("max-bots-per-game")
+            .default(5)
     }
 
-    object VoiceChat : ConfigSection("voice-chat") {
-        val enabled = section.getBoolean("enabled", false)
-        val ignoreVoiceChatInstallation = section.getBoolean("ignore-voice-chat-installation", false)
+    object VoiceChat : SubConfigSection("voice-chat") {
+        val enabled by boolean("enabled")
+            .default(false)
+        val ignoreVoiceChatInstallation by boolean("ignore-voice-chat-installation")
+            .default(false)
 
-        val inGameEnabled = section.getBoolean("in-game-enabled", true)
-        val inGameDistance = section.getDouble("in-game-distance", 10.0)
-        val inGameIgnoreWalls = section.getBoolean("in-game-ignore-walls", false)
+        val inGameEnabled by boolean("in-game-enabled")
+            .default(true)
+        val inGameDistance by double("in-game-distance")
+            .default(10.0)
+        val inGameIgnoreWalls by boolean("in-game-ignore-walls")
+            .default(false)
 
-        val lobbyEnabled = section.getBoolean("lobby-enabled", true)
-        val meetingEnabled = section.getBoolean("meeting-enabled", true)
+        val lobbyEnabled by boolean("lobby-enabled")
+            .default(true)
+        val meetingEnabled by boolean("meeting-enabled")
+            .default(true)
 
-        val deadPlayersEnabled = section.getBoolean("dead-players-enabled", true)
-        val deadPlayersCanHearAlive = section.getBoolean("dead-players-can-hear-alive", true)
+        val deadPlayersEnabled by boolean("dead-players-enabled")
+            .default(true)
+        val deadPlayersCanHearAlive by boolean("dead-players-can-hear-alive")
+            .default(true)
 
-        val requireMod = section.getBoolean("require-mod", false)
-        val fallbackToTextChat = section.getBoolean("fallback-to-text-chat", false)
-        val fallbackToTextChatWithBots = section.getBoolean("fallback-to-text-chat-with-bots", false)
+        val requireMod by boolean("require-mod")
+            .default(false)
+        val fallbackToTextChat by boolean("fallback-to-text-chat")
+            .default(false)
+        val fallbackToTextChatWithBots by boolean("fallback-to-text-chat-with-bots")
+            .default(false)
 
-        val inGameDisconnectBehavior = section.getString("in-game-disconnect-behavior")
-            ?.let(DisconnectBehavior::getOrNull)
-            ?: DisconnectBehavior.CONTINUE
+        val inGameDisconnectBehavior by enumeration<DisconnectBehavior>("in-game-disconnect-behavior")
+            .default(DisconnectBehavior.CONTINUE)
 
-        val useVoiceChatCategories = section.getBoolean("use-voice-chat-categories", true)
+        val useVoiceChatCategories by boolean("use-voice-chat-categories")
+            .default(true)
 
-        val createGroups = section.getBoolean("create-groups", true)
-
-        /**
-         * What happens if a player's voice chat disconnects while a game is running.
-         */
-        enum class DisconnectBehavior {
-            /** Voice chat stays enabled for everyone else; the disconnected player is ignored by the fallback check. */
-            CONTINUE,
-
-            /** The usual fallback rules apply (see `fallback-to-text-chat`), which may disable voice chat for everyone. */
-            DISABLE;
-
-            companion object {
-                fun getOrNull(value: String) = entries.find { it.name.equals(value.trim().replace('-', '_'), true) }
-            }
-        }
+        val createGroups by boolean("create-groups")
+            .default(true)
     }
 
-    val animateScoreboard = config.getBoolean("animate-scoreboard", true)
+    val animateScoreboard by boolean("animate-scoreboard")
+        .default(true)
 }

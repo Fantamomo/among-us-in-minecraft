@@ -158,28 +158,53 @@ class ConfigValue<T> @PublishedApi internal constructor(
  * @param reverse converts back, needed only for writing values (see [ConfigType.encode]).
  */
 fun <T : Any, R : Any> ConfigValue<T>.map(reverse: ((R) -> T)? = null, transform: (T) -> R?): ConfigValue<R> {
-    val default = mappedDefault(nullDefaultAllowed = false, transform)
-    return copy<R>(type.map(reverse = reverse, transform = transform), isNullable, default)
+    val default = mappedDefault(transform)?.let { provider ->
+        { provider() ?: throw IllegalStateException("Default of config value '$path' is null") }
+    }
+    return copy(type.map(reverse = reverse, transform = transform), isNullable, default)
 }
 
 /** Nullable variant of [map]: `null` stays `null`. */
 @JvmName("mapNullable")
 fun <T : Any, R : Any> ConfigValue<T?>.map(reverse: ((R) -> T)? = null, transform: (T) -> R?): ConfigValue<R?> {
-    val default: (() -> R?)? = mappedDefault(nullDefaultAllowed = true, transform)
-    return copy<R?>(type.map(reverse = reverse, transform = transform), isNullable, default)
+    val default = mappedDefault(transform)
+    return copy(type.map(reverse = reverse, transform = transform), isNullable, default)
 }
 
-@Suppress("UNCHECKED_CAST")
-private fun <T, R : Any> ConfigValue<T>.mappedDefault(nullDefaultAllowed: Boolean, transform: (T & Any) -> R?): (() -> R)? {
+/**
+ * Converts every element of a list with [transform], e.g. `stringList("disabled").mapContent { it.lowercase() }`.
+ * If [transform] returns `null` or throws for any element, the whole value is invalid.
+ * An already set default is converted too.
+ *
+ * @param reverse converts an element back, needed only for writing values (see [ConfigType.encode]).
+ */
+fun <T : Any, R : Any> ConfigValue<List<T>>.mapContent(
+    reverse: ((R) -> T)? = null,
+    transform: (T) -> R?,
+): ConfigValue<List<R>> = map(reverse = reverse?.let(::listReverse), transform = listTransform(transform))
+
+/** Nullable variant of [mapContent]: `null` stays `null`. */
+@JvmName("mapContentNullable")
+fun <T : Any, R : Any> ConfigValue<List<T>?>.mapContent(
+    reverse: ((R) -> T)? = null,
+    transform: (T) -> R?,
+): ConfigValue<List<R>?> = map(reverse = reverse?.let(::listReverse), transform = listTransform(transform))
+
+private fun <T : Any, R : Any> listTransform(transform: (T) -> R?): (List<T>) -> List<R> = { list ->
+    list.mapIndexed { index, element ->
+        transform(element) ?: throw ConfigDecodeException("element [$index]: invalid value '$element'")
+    }
+}
+
+private fun <T : Any, R : Any> listReverse(reverse: (R) -> T): (List<R>) -> List<T> = { list -> list.map(reverse) }
+
+/** Converts the default (if any) with [transform]; a `null` default stays `null`. */
+private fun <T, R : Any> ConfigValue<T>.mappedDefault(transform: (T & Any) -> R?): (() -> R?)? {
     if (!hasDefault) return null
     return {
-        val default = defaultValue
-        when {
-            default != null -> transform(default)
+        defaultValue?.let { default ->
+            transform(default)
                 ?: throw IllegalStateException("Default value '$default' of config value '$path' is invalid")
-
-            nullDefaultAllowed -> null as R
-            else -> throw IllegalStateException("Default of config value '$path' is null")
         }
     }
 }
