@@ -13,7 +13,7 @@ import org.bukkit.inventory.ItemType
 @OptIn(ExperimentalAdvancementApi::class)
 object WrongPlaceWrongTimeAdvancement : SequencedAdvancement("wrong_place_wrong_time") {
     @Suppress("UnstableApiUsage")
-    override val icon: ItemType = ItemType.CLOCK
+    override val icon: ItemType get() = ItemType.CLOCK
     override val isSecret: Boolean = true
 
     override fun applicableTo(player: HumanAmongUsPlayer) = player.role.definition.team == Team.CREWMATES

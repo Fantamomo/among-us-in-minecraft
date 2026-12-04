@@ -6,7 +6,7 @@ import org.bukkit.inventory.ItemType
 
 object SelfDoubtAdvancement : SingleAdvancement("self_doubt") {
     @Suppress("UnstableApiUsage")
-    override val icon: ItemType = ItemType.DAMAGED_ANVIL
+    override val icon: ItemType get() = ItemType.DAMAGED_ANVIL
 
     override val isSecret: Boolean = true
 

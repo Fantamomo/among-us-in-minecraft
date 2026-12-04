@@ -6,7 +6,7 @@ import org.bukkit.inventory.ItemType
 
 object InPlainSightAdvancement : SingleAdvancement("in_plain_sight") {
     @Suppress("UnstableApiUsage")
-    override val icon: ItemType = ItemType.PLAYER_HEAD
+    override val icon: ItemType get() = ItemType.PLAYER_HEAD
 
     override fun AdvancementListenerScope<AssignedSingleAdvancement>.listen() {
         val killsWhileCamouflaged = player.statistics.killsWhileCamouflaged

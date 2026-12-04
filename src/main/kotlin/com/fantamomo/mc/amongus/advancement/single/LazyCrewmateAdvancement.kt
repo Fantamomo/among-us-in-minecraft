@@ -5,6 +5,6 @@ import org.bukkit.inventory.ItemType
 
 object LazyCrewmateAdvancement : SingleAdvancement("lazy_crewmate") {
     @Suppress("UnstableApiUsage")
-    override val icon: ItemType = ItemType.COOKIE
+    override val icon: ItemType get() = ItemType.COOKIE
     override val isSecret: Boolean = true
 }

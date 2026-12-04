@@ -13,7 +13,7 @@ import org.bukkit.inventory.ItemType
 @OptIn(ExperimentalAdvancementApi::class)
 object SpeedrunnerAdvancement : SequencedAdvancement("speedrunner") {
     @Suppress("UnstableApiUsage")
-    override val icon: ItemType = ItemType.RABBIT_FOOT
+    override val icon: ItemType get() = ItemType.RABBIT_FOOT
 
     override fun applicableTo(player: HumanAmongUsPlayer) = player.canDoTasks()
 
