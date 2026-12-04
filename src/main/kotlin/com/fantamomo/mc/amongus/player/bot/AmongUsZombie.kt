@@ -28,7 +28,7 @@ class AmongUsZombie internal constructor(val controller: BotController, level: S
         isPermanentlyInvulnerable = true
         isSilent = true
         bukkitEntity.isVisibleByDefault = AmongUsDebug.isEnabled(AmongUsDebug.DebugValues.BOT_SHOW_ZOMBIE)
-        (bukkitEntity as CraftZombie).removeWhenFarAway = false
+        (bukkitEntity as CraftZombie).isPersistent = true
         collides = false
         persist = true
         setCanPickUpLoot(false)
