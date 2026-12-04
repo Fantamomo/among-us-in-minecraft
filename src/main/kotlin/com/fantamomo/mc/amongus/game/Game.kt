@@ -14,6 +14,7 @@ import com.fantamomo.mc.amongus.ai.MeetingAiService
 import com.fantamomo.mc.amongus.area.GameArea
 import com.fantamomo.mc.amongus.data.AmongUsConfig
 import com.fantamomo.mc.amongus.data.AmongUsDebug
+import com.fantamomo.mc.amongus.data.classes.DisconnectBehavior
 import com.fantamomo.mc.amongus.integration.voicechat.AmongUsVoiceChatPlugin
 import com.fantamomo.mc.amongus.integration.voicechat.VoiceChatProximityChecker
 import com.fantamomo.mc.amongus.languages.component
@@ -176,7 +177,7 @@ class Game(
 
     /**
      * Players whose voice chat disconnected during a running game while
-     * [AmongUsConfig.VoiceChat.inGameDisconnectBehavior] is [AmongUsConfig.VoiceChat.DisconnectBehavior.CONTINUE].
+     * [AmongUsConfig.VoiceChat.inGameDisconnectBehavior] is [DisconnectBehavior.CONTINUE].
      * They are ignored by the fallback check until they reconnect or leave.
      */
     private val voiceChatToleratedPlayers: MutableSet<UUID> = mutableSetOf()
@@ -1008,7 +1009,7 @@ class Game(
         }
 
         val inLobby = phase == GamePhase.LOBBY || phase == GamePhase.STARTING
-        if (!inLobby && AmongUsConfig.VoiceChat.inGameDisconnectBehavior == AmongUsConfig.VoiceChat.DisconnectBehavior.CONTINUE) {
+        if (!inLobby && AmongUsConfig.VoiceChat.inGameDisconnectBehavior == DisconnectBehavior.CONTINUE) {
             val added = voiceChatToleratedPlayers.add(player.uuid)
             if (added && voiceChatEnabled) {
                 logger.info("Voice chat of ${player.name} disconnected, continuing voice chat for the other players")
