@@ -1,9 +1,11 @@
 package com.fantamomo.mc.amongus.area
 
+import com.fantamomo.mc.amongus.util.SerializableLocation
 import org.bukkit.Location
 import org.bukkit.World
 import java.util.*
 import kotlin.reflect.KMutableProperty1
+import kotlin.reflect.KProperty1
 
 data class GameArea(
     val name: String,
@@ -128,27 +130,41 @@ data class GameArea(
     private fun Location.withWorld(world: World) = this.clone().apply { this.world = world }
 
     companion object {
-        val properties: Map<String, KMutableProperty1<GameArea, Location?>> = mapOf(
-            "minCorner" to GameArea::minCorner,
-            "maxCorner" to GameArea::maxCorner,
-            "lobbySpawn" to GameArea::lobbySpawn,
-            "gameSpawn" to GameArea::gameSpawn,
-            "wardrobe" to GameArea::wardrobe,
-            "meetingRoomMin" to GameArea::meetingRoomMin,
-            "meetingRoomMax" to GameArea::meetingRoomMax,
-            "meetingBlock" to GameArea::meetingBlock,
-            "ejectedFallPoint" to GameArea::ejectedFallPoint,
-            "ejectedViewPoint" to GameArea::ejectedViewPoint,
-            "cameraJoinPointMin" to GameArea::cameraJoinPointMin,
-            "cameraJoinPointMax" to GameArea::cameraJoinPointMax,
-            "seismicStabilizers1" to GameArea::seismicStabilizers1,
-            "seismicStabilizers2" to GameArea::seismicStabilizers2,
-            "seismicStabilizers1Particle" to GameArea::seismicStabilizers1Particle,
-            "seismicStabilizers2Particle" to GameArea::seismicStabilizers2Particle,
-            "lightPosMin" to GameArea::lightPosMin,
-            "lightPosMax" to GameArea::lightPosMax,
-            "communications" to GameArea::communications,
-            "outgoingCommunicationBeam" to GameArea::outgoingCommunicationBeam
+
+        data class GameAreaProperties(
+            val area: KMutableProperty1<GameArea, Location?>,
+            val dto: KProperty1<GameAreaDTO, SerializableLocation?>
+        ) {
+            operator fun set(area: GameArea, location: Location) = this.area.set(area, location)
+            operator fun get(area: GameArea) = this.area.get(area)
+            operator fun get(dto: GameAreaDTO) = this.dto.get(dto)
+        }
+
+        private infix fun Pair<String, KMutableProperty1<GameArea, Location?>>.and(
+            property: KProperty1<GameAreaDTO, SerializableLocation?>
+        ) = first to GameAreaProperties(second, property)
+
+        val properties: Map<String, GameAreaProperties> = mapOf(
+            "minCorner" to GameArea::minCorner and GameAreaDTO::minCorner,
+            "maxCorner" to GameArea::maxCorner and GameAreaDTO::maxCorner,
+            "lobbySpawn" to GameArea::lobbySpawn and GameAreaDTO::lobbySpawn,
+            "gameSpawn" to GameArea::gameSpawn and GameAreaDTO::gameSpawn,
+            "wardrobe" to GameArea::wardrobe and GameAreaDTO::wardrobe,
+            "meetingRoomMin" to GameArea::meetingRoomMin and GameAreaDTO::meetingRoomMin,
+            "meetingRoomMax" to GameArea::meetingRoomMax and GameAreaDTO::meetingRoomMax,
+            "meetingBlock" to GameArea::meetingBlock and GameAreaDTO::meetingBlock,
+            "ejectedFallPoint" to GameArea::ejectedFallPoint and GameAreaDTO::ejectedFallPoint,
+            "ejectedViewPoint" to GameArea::ejectedViewPoint and GameAreaDTO::ejectedViewPoint,
+            "cameraJoinPointMin" to GameArea::cameraJoinPointMin and GameAreaDTO::cameraJoinPointMin,
+            "cameraJoinPointMax" to GameArea::cameraJoinPointMax and GameAreaDTO::cameraJoinPointMax,
+            "seismicStabilizers1" to GameArea::seismicStabilizers1 and GameAreaDTO::seismicStabilizers1,
+            "seismicStabilizers2" to GameArea::seismicStabilizers2 and GameAreaDTO::seismicStabilizers2,
+            "seismicStabilizers1Particle" to GameArea::seismicStabilizers1Particle and GameAreaDTO::seismicStabilizers1Particle,
+            "seismicStabilizers2Particle" to GameArea::seismicStabilizers2Particle and GameAreaDTO::seismicStabilizers2Particle,
+            "lightPosMin" to GameArea::lightPosMin and GameAreaDTO::lightPosMin,
+            "lightPosMax" to GameArea::lightPosMax and GameAreaDTO::lightPosMax,
+            "communications" to GameArea::communications and GameAreaDTO::communications,
+            "outgoingCommunicationBeam" to GameArea::outgoingCommunicationBeam and GameAreaDTO::outgoingCommunicationBeam,
         )
     }
 }

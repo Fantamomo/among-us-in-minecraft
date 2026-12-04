@@ -304,7 +304,7 @@ private fun KtArgumentCommandBuilder<CommandSourceStack, String>.areaSetLocation
     argument("location_name", StringArgumentType.word()) {
         suggests {
             val remaining = builder.remaining
-            for ([name, _] in locationProperties) {
+            for ([name] in locationProperties) {
                 if (name.startsWith(remaining, ignoreCase = true)) {
                     suggest(name)
                 }
@@ -331,7 +331,7 @@ private fun KtArgumentCommandBuilder<CommandSourceStack, String>.areaSetLocation
                         rotation.pitch()
                     )
 
-                    locationProperties[locationName]?.set(area, location)
+                    locationProperties[locationName]?.area?.set(area, location)
 
                     source.sender.sendComponent {
                         translatable("command.success.admin.area.location_set") {
@@ -353,7 +353,7 @@ private fun KtArgumentCommandBuilder<CommandSourceStack, String>.areaSetLocation
 
                 val location = Location(null, finePosition.x(), finePosition.y(), finePosition.z())
 
-                locationProperties[locationName]?.set(area, location)
+                locationProperties[locationName]?.area?.set(area, location)
                 source.sender.sendComponent {
                     translatable("command.success.admin.area.location_set") {
                         args {
