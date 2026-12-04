@@ -61,7 +61,7 @@ object AmongUsConfig : MainConfig() {
         val enabled by boolean("enabled")
             .default(false)
         val url by string("url")
-            .default("http://localhost:29243") // todo: replace with url of the real server when it's up
+            .default("https://logs.among-us-in-minecraft.fantamomo.com")
         val sendToPlayers by boolean("send-to-players")
             .default(true)
         val ttl by duration("ttl")
