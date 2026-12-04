@@ -70,7 +70,7 @@ internal object AiService {
     }
 
     private var client = if (isEnabled()) run {
-        provider!!.createClient(AmongUsSecrets.AI_PROVIDER_KEY)
+        provider.createClient(AmongUsSecrets.AI_PROVIDER_KEY)
     } else null
 
     private var agent = if (isEnabled()) run {
@@ -95,7 +95,7 @@ internal object AiService {
 
             modelErrors.store(0)
 
-            client = provider!!.createClient(AmongUsSecrets.AI_PROVIDER_KEY)
+            client = provider.createClient(AmongUsSecrets.AI_PROVIDER_KEY)
             agent = AIAgent(
                 promptExecutor = MultiLLMPromptExecutor(client!!),
                 llmModel = model!!
