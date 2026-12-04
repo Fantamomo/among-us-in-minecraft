@@ -50,16 +50,17 @@ object AmongUsDebug {
     /**
      * Debug values that can be enabled in the debug file.
      */
-    enum class DebugValues {
+    enum class DebugValues(val recommendToDisable: Boolean) {
         /**
          * Prints the debug values to the console.
          */
-        PRINT_DEBUG_VALUES,
+        PRINT_DEBUG_VALUES(false),
 
         /**
          * Displays the internal zombie used by the bots.
          */
-        BOT_SHOW_ZOMBIE,
+        // has a game advantage if the player has 'PATHFINDING' enabled
+        BOT_SHOW_ZOMBIE(true),
 
         /**
          * Displays the path that the bots will take.
@@ -68,7 +69,7 @@ object AmongUsDebug {
          *
          * Will be ignored if [BOT_SHOW_ZOMBIE] is enabled.
          */
-        BOT_SHOW_PATH,
+        BOT_SHOW_PATH(true),
 
         /**
          * Displays the goals that a bot has.
@@ -77,28 +78,28 @@ object AmongUsDebug {
          *
          * Will be ignored if [BOT_SHOW_ZOMBIE] is enabled.
          */
-        BOT_SHOW_GOALS,
+        BOT_SHOW_GOALS(true),
 
         /**
          * Skips the reveal role phase.
          *
          * This is useful for testing to test features without waiting 10 seconds in the reveal role phase.
          */
-        SKIP_REVEAL_ROLE_PHASE,
+        SKIP_REVEAL_ROLE_PHASE(true),
 
         /**
          * Disables the win check.
          *
          * Sets the [com.fantamomo.mc.amongus.settings.SettingsKey.DEV.DO_WIN_CHECK] to `false` on game creation.
          */
-        DEFAULT_DISABLE_WIN_CHECK,
+        DEFAULT_DISABLE_WIN_CHECK(true),
 
         /**
          * Don't wait for bots to vote if all players have voted.
          *
          * Used until bots can vote.
          */
-        IGNORE_BOT_VOTES_ON_MEETING_END_CHECK,
+        IGNORE_BOT_VOTES_ON_MEETING_END_CHECK(true),
 
         /**
          * Shows the [com.fantamomo.mc.amongus.player.bot.nav.NavGraph].
@@ -107,19 +108,19 @@ object AmongUsDebug {
          *
          * **Warning: This is very laggy on the server and also on the client side.**
          */
-        SHOW_BOT_GRAPH,
+        SHOW_BOT_GRAPH(true),
 
         /**
          * Logs the AI responses.
          *
          * Used in [com.fantamomo.mc.amongus.ai.LobbyChatAiService] and [com.fantamomo.mc.amongus.ai.MeetingAiService]
          */
-        LOG_AI_RESPONSE,
+        LOG_AI_RESPONSE(false),
 
         /**
          * Stops the plugin from deleting previously created game worlds on startup
          */
-        DISABLE_DELETING_GAME_WORLDS_ON_STARTUP,
+        DISABLE_DELETING_GAME_WORLDS_ON_STARTUP(false),
 
         /**
          * Sets some default values in settings for debugging.
@@ -129,7 +130,7 @@ object AmongUsDebug {
          * This **not** includes the [com.fantamomo.mc.amongus.settings.SettingsKey.DEV.DO_WIN_CHECK],
          * because this is already done via [DEFAULT_DISABLE_WIN_CHECK]
          */
-        SET_SETTING_VALUES_FOR_DEBUG,
+        SET_SETTING_VALUES_FOR_DEBUG(true),
 
         /**
          * Shows all the current activated sequenced advancements in the scoreboard.
@@ -138,7 +139,7 @@ object AmongUsDebug {
          *
          * Might show a lot of information, and exposes things that are not meant to be exposed.
          */
-        SHOW_ADVANCEMENT_SEQUENCED_IN_SCOREBOARD;
+        SHOW_ADVANCEMENT_SEQUENCED_IN_SCOREBOARD(true);
 
         fun isEnabled() = isEnabled(this)
 

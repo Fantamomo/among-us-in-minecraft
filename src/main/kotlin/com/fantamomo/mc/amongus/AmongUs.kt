@@ -112,6 +112,15 @@ object AmongUs : JavaPlugin() {
             GameManager.removeAmongUsWorlds()
         }
 
+        val recommendedDisabledValues = DebugValues.entries.filter { it.recommendToDisable && it.isEnabled() }
+        if (recommendedDisabledValues.isNotEmpty()) {
+            slF4JLogger.warn("You have the following debug values enabled: ${recommendedDisabledValues.joinToString(", ") { it.name }}")
+            slF4JLogger.warn("It is recommended to disable these values because they might")
+            slF4JLogger.warn("  expose information that should remain hidden in fair-play environments")
+            slF4JLogger.warn("  impact performance")
+            slF4JLogger.warn("  impact server stability and storage")
+        }
+
         initClasses()
 
         if (AmongUsConstants.IN_DEVELOPMENT) {
