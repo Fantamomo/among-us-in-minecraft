@@ -33,7 +33,11 @@ object AmongUsDebug {
     private fun load(): Set<DebugValues> {
         if (!isEnabled()) return emptySet()
         val path = AmongUs.dataPath.resolve(DEBUG_FILE_NAME)
-        if (path.notExists()) return emptySet()
+        if (path.notExists()) {
+            // this should never happen, because we are only in development mode if the debug file exists
+            logger.warn("In development mode, but debug file does not exist")
+            return emptySet()
+        }
         return try {
             path.useLines { sequence ->
                 sequence
@@ -42,8 +46,8 @@ object AmongUsDebug {
                     .toSet()
                     .run { if (isEmpty()) emptySet() else EnumSet.copyOf(this) }
             }
-        } catch (_: Exception) {
-            // ignore any exceptions
+        } catch (e: Exception) {
+            logger.error("Failed to load debug values", e)
             emptySet()
         }
     }
