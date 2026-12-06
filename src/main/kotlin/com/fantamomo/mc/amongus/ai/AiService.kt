@@ -71,7 +71,7 @@ internal object AiService {
     }
 
     private var client = if (isEnabled()) run {
-        provider.create()
+        provider?.create()
     } else null
 
     private var agent = if (isEnabled()) run {
@@ -96,7 +96,7 @@ internal object AiService {
 
             modelErrors.store(0)
 
-            client = provider.create()
+            client = provider?.create()
             agent = AIAgent(
                 promptExecutor = MultiLLMPromptExecutor(client!!),
                 llmModel = model!!
