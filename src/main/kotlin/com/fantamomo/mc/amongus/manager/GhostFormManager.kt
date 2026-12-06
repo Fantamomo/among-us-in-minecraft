@@ -21,7 +21,9 @@ class GhostFormManager(override val game: Game) : HasGame {
         val ghostCooldown: AbilityTimer?
     ) {
         val remainingTime: Duration
-            get() = (player.game.settings[SettingsKey.ROLES.GHOST.FORM_DURATION] - (Clock.System.now() - start)).takeIf { it > Duration.ZERO } ?: Duration.ZERO
+            get() = (player.game.settings[SettingsKey.ROLES.GHOST.FORM_DURATION] - (Clock.System.now() - start))
+                .takeIf { it > Duration.ZERO }
+                ?: Duration.ZERO
 
         init {
             player.game.actionLog.add(GhostFormActionElements.Enter(player.uuid))
