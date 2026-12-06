@@ -12,6 +12,7 @@ import com.fantamomo.mc.amongus.player.PlayerManager
 import com.fantamomo.mc.amongus.player.humanOrNull
 import com.fantamomo.mc.amongus.player.isBot
 import com.fantamomo.mc.amongus.util.*
+import com.fantamomo.mc.amongus.util.log.elements.AdvancementActionElements
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.*
 import net.kyori.adventure.text.Component
@@ -284,6 +285,10 @@ object AdvancementManager {
                 auPlayer.humanOrNull?.player?.sendMessage(createAdvancementMessageSelf(definition))
                     ?: Bukkit.getPlayer(advancement.player)?.sendMessage(createAdvancementMessageSelf(definition))
             }
+
+            // add the advancement to the game's action log
+            // we ignore hasGameAdvantage, because nobody sees the action until the game finished
+            game.actionLog.add(AdvancementActionElements.Awarded(advancement.player, definition.id))
         } else {
             auPlayer?.humanOrNull?.player?.sendMessage(createAdvancementMessageSelf(definition))
                 ?: Bukkit.getPlayer(advancement.player)?.sendMessage(createAdvancementMessageSelf(definition))
