@@ -203,6 +203,8 @@ class CameraManager(override val game: Game) : HasGame {
     }
 
     fun nextCame(amongUsPlayer: HumanAmongUsPlayer, ignoreCooldown: Boolean = false) {
+        // todo: there is currently a bug in the camera switching system, where the player see a black screen for a short time
+        // ^ no clue why, but it started with the migration to 26.3, so fix it
         val cameraPlayer = getCamera(amongUsPlayer) ?: return
         if (!ignoreCooldown && System.currentTimeMillis() - cameraPlayer.lastCameraChange < game.settings[SettingsKey.UTILS.CAMERA_SWITCH_SAFE_COOLDOWN]) return
         cameraPlayer.camera = getNextCamera(cameraPlayer.camera)
