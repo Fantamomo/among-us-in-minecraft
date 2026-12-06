@@ -6,7 +6,7 @@ import org.bukkit.inventory.ItemType
 
 object WinnerWinnerAdvancement : SingleAdvancement("winner_winner") {
     @Suppress("UnstableApiUsage")
-    override val icon: ItemType = ItemType.GOLDEN_APPLE
+    override val icon: ItemType get() = ItemType.GOLDEN_APPLE
 
     override fun AdvancementListenerScope<AssignedSingleAdvancement>.listen() {
         val winsWith = player.statistics.winsWith

@@ -7,12 +7,15 @@ import com.fantamomo.mc.amongus.AmongUs
 import com.fantamomo.mc.amongus.advancement.AdvancementsInventory
 import com.fantamomo.mc.amongus.languages.component
 import com.fantamomo.mc.amongus.languages.string
+import com.fantamomo.mc.amongus.manager.ItemManager.mark
+import com.fantamomo.mc.amongus.manager.ItemManager.markWithGame
 import com.fantamomo.mc.amongus.player.HumanAmongUsPlayer
 import com.fantamomo.mc.amongus.player.PlayerManager
 import com.fantamomo.mc.amongus.player.WardrobeInventory
 import com.fantamomo.mc.amongus.player.isBot
 import com.fantamomo.mc.amongus.settings.SettingsInventory
 import com.fantamomo.mc.amongus.util.CustomPersistentDataTypes
+import com.fantamomo.mc.amongus.util.HasGame
 import com.fantamomo.mc.amongus.util.TickContext
 import com.fantamomo.mc.amongus.util.log.elements.GameActionElements
 import com.fantamomo.mc.amongus.util.translateTo
@@ -24,7 +27,7 @@ import org.bukkit.inventory.ItemType
 import org.bukkit.inventory.meta.ItemMeta
 
 @Suppress("UnstableApiUsage")
-class LobbyItemManger(val game: Game) {
+class LobbyItemManger(override val game: Game) : HasGame {
     fun tick(tickContext: TickContext) {
         if (game.phase != GamePhase.LOBBY && game.phase != GamePhase.STARTING) return
 
@@ -128,6 +131,7 @@ class LobbyItemManger(val game: Game) {
                 config.displayName(displayName)
                 config.persistentDataContainer.set(LOBBY_ITEM_TYPE_KEY, persistentDataType, itemType)
             }
+            item.markWithGame()
             if (itemType.slot != index) inventory.setItem(index, null)
             inventory.setItem(itemType.slot, item)
         }
@@ -141,6 +145,7 @@ class LobbyItemManger(val game: Game) {
                     config.displayName(displayName)
                     config.persistentDataContainer.set(LOBBY_ITEM_TYPE_KEY, persistentDataType, itemType)
                 }
+                item.markWithGame()
                 inventory.setItem(itemType.slot, item)
             }
         }
@@ -214,7 +219,8 @@ class LobbyItemManger(val game: Game) {
         },
         ADVANCEMENTS(6) {
             override fun getItemType(player: HumanAmongUsPlayer) = ItemType.BOOK
-            override fun getName(player: HumanAmongUsPlayer) = Component.translatable("game.lobby.item.name.advancements")
+            override fun getName(player: HumanAmongUsPlayer) =
+                Component.translatable("game.lobby.item.name.advancements")
         };
 
         open fun isAccessible(player: HumanAmongUsPlayer) = true

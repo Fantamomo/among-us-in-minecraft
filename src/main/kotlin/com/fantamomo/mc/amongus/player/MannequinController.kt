@@ -3,9 +3,11 @@ package com.fantamomo.mc.amongus.player
 import com.destroystokyo.paper.profile.ProfileProperty
 import com.fantamomo.mc.amongus.AmongUs
 import com.fantamomo.mc.amongus.manager.EntityManager
+import com.fantamomo.mc.amongus.manager.ItemManager.mark
 import com.fantamomo.mc.amongus.modification.modifications.LaggyModification
 import com.fantamomo.mc.amongus.role.Team
 import com.fantamomo.mc.amongus.role.crewmates.SnitchRole
+import com.fantamomo.mc.amongus.util.internal.NMS
 import io.papermc.paper.datacomponent.item.ResolvableProfile
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
@@ -116,6 +118,7 @@ class MannequinController(
        === Lifecycle ===
        ========================= */
 
+    @NMS
     fun spawn(force: Boolean = false) {
         if (mannequin != null && !force) return
 
@@ -471,6 +474,8 @@ class MannequinController(
         mannequin?.profile =
             ResolvableProfile.resolvableProfile(player.profile)
         val helmet = player.color.toItemStack(player.armorTrim)
+        helmet.mark(player.game)
+        @Suppress("UsePropertyAccessSyntax")
         mannequin?.equipment?.setHelmet(helmet)
         for ([color, display] in colorDisplays) {
             display.text(Component.text(player.name, color))

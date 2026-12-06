@@ -6,6 +6,7 @@ import com.fantamomo.mc.amongus.player.BotAmongUsPlayer
 import com.fantamomo.mc.amongus.task.BotSupportingTask
 import com.fantamomo.mc.amongus.task.MultiStepTask
 import com.fantamomo.mc.amongus.task.TaskManager
+import com.fantamomo.mc.amongus.util.internal.NMS
 import com.fantamomo.mc.amongus.util.ticks
 import net.minecraft.core.BlockPos
 import net.minecraft.world.entity.PathfinderMob
@@ -16,6 +17,7 @@ import java.util.*
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.seconds
 
+@NMS
 class MoveToTaskGoal(
     private val player: BotAmongUsPlayer,
     mob: PathfinderMob,

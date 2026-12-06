@@ -10,6 +10,7 @@ import com.fantamomo.mc.amongus.game.Game
 import com.fantamomo.mc.amongus.languages.component
 import com.fantamomo.mc.amongus.player.HumanAmongUsPlayer
 import com.fantamomo.mc.amongus.settings.SettingsKey
+import com.fantamomo.mc.amongus.util.HasGame
 import com.fantamomo.mc.amongus.util.TickContext
 import com.fantamomo.mc.amongus.util.internal.NMS
 import com.fantamomo.mc.amongus.util.log.elements.CameraActionElements
@@ -20,7 +21,7 @@ import org.bukkit.craftbukkit.entity.CraftPlayer
 import org.bukkit.entity.ArmorStand
 import kotlin.uuid.Uuid
 
-class CameraManager(val game: Game) {
+class CameraManager(override val game: Game) : HasGame {
     private val cameras: List<Camera> = game.area.cams.map { Camera(it.key, it.value) }
 
     private val playersInCamera: MutableList<CameraPlayer> = mutableListOf()
@@ -202,6 +203,8 @@ class CameraManager(val game: Game) {
     }
 
     fun nextCame(amongUsPlayer: HumanAmongUsPlayer, ignoreCooldown: Boolean = false) {
+        // todo: there is currently a bug in the camera switching system, where the player see a black screen for a short time
+        // ^ no clue why, but it started with the migration to 26.3, so fix it
         val cameraPlayer = getCamera(amongUsPlayer) ?: return
         if (!ignoreCooldown && System.currentTimeMillis() - cameraPlayer.lastCameraChange < game.settings[SettingsKey.UTILS.CAMERA_SWITCH_SAFE_COOLDOWN]) return
         cameraPlayer.camera = getNextCamera(cameraPlayer.camera)

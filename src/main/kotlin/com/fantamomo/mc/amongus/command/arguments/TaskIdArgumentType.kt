@@ -1,6 +1,7 @@
 package com.fantamomo.mc.amongus.command.arguments
 
 import com.fantamomo.mc.amongus.task.Task
+import com.fantamomo.mc.amongus.util.internal.NMS
 import com.mojang.brigadier.StringReader
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.context.CommandContext
@@ -28,6 +29,7 @@ object TaskIdArgumentType : CustomArgumentType<Task<*, *>, String> {
         for (task in Task.tasks) {
             val id = task.id
             if (!id.startsWith(input, ignoreCase = true)) continue
+            @NMS
             builder.suggest(
                 id,
                 AdventureComponent(Component.translatable(id))

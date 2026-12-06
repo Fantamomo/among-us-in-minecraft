@@ -13,6 +13,8 @@ import com.fantamomo.mc.amongus.languages.LanguageManager
 import com.fantamomo.mc.amongus.languages.component
 import com.fantamomo.mc.amongus.languages.numeric
 import com.fantamomo.mc.amongus.languages.string
+import com.fantamomo.mc.amongus.manager.ItemManager.mark
+import com.fantamomo.mc.amongus.manager.ItemManager.markWithGame
 import com.fantamomo.mc.amongus.player.*
 import com.fantamomo.mc.amongus.player.bot.mangement.BotVoteTargetController
 import com.fantamomo.mc.amongus.player.info.DeadReason
@@ -21,6 +23,7 @@ import com.fantamomo.mc.amongus.role.crewmates.MayorRole
 import com.fantamomo.mc.amongus.role.imposters.WitchRole
 import com.fantamomo.mc.amongus.settings.SettingsKey
 import com.fantamomo.mc.amongus.util.Cooldown
+import com.fantamomo.mc.amongus.util.HasGame
 import com.fantamomo.mc.amongus.util.internal.NMS
 import com.fantamomo.mc.amongus.util.log.elements.MeetingActionElement
 import com.fantamomo.mc.amongus.util.sendComponent
@@ -60,7 +63,7 @@ import kotlin.time.DurationUnit
  * @author Fantamomo
  * @since 1.0-SNAPSHOT
  */
-class MeetingManager(private val game: Game) {
+class MeetingManager(override val game: Game) : HasGame {
 
     var meeting: Meeting? = null
         private set
@@ -252,6 +255,8 @@ class MeetingManager(private val game: Game) {
                     }
                 }
 
+                result.markWithGame()
+
                 val stonecutter = StonecuttingRecipe(key, result, Material.BARRIER)
                 server.addRecipe(stonecutter)
                 recipes[key] = stonecutter
@@ -274,6 +279,7 @@ class MeetingManager(private val game: Game) {
                     it.set(VOTING_KEY, PersistentDataType.STRING, "skip")
                 }
             }
+            result.markWithGame()
             val stonecutter = StonecuttingRecipe(key, result, Material.BARRIER)
             server.addRecipe(stonecutter)
             recipes[key] = stonecutter
@@ -680,6 +686,7 @@ class MeetingManager(private val game: Game) {
                     if (it.isHuman) {
                         it.player?.visualFire = TriState.FALSE
                         it.player?.showEntity(AmongUs, cameraAnchor)
+                        @Suppress("UsePropertyAccessSyntax")
                         (it.player as? CraftPlayer)?.handle?.setCamera(handle)
                     }
                 }
@@ -746,6 +753,7 @@ class MeetingManager(private val game: Game) {
                     it.set(VOTING_KEY, PersistentDataType.STRING, "close")
                 }
             }
+            item.markWithGame()
             voteInventories[player] = view
             view.topInventory.setItem(0, item)
             view.open()

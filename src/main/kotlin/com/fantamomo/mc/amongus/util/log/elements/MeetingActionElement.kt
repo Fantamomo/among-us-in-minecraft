@@ -2,6 +2,7 @@ package com.fantamomo.mc.amongus.util.log.elements
 
 import com.fantamomo.mc.amongus.manager.MeetingManager
 import com.fantamomo.mc.amongus.util.log.IdActionElement
+import com.fantamomo.mc.amongus.util.log.put
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.util.*
@@ -9,9 +10,9 @@ import java.util.*
 object MeetingActionElement {
     class Called(val caller: UUID, val reason: MeetingManager.MeetingReason, val body: UUID?) : IdActionElement("meeting_called") {
         override fun toJson() = buildJsonObject {
-            put("caller", caller.toString())
+            put("caller", caller)
             put("reason", reason.name)
-            if (body != null) put("body", body.toString())
+            if (body != null) put("body", body)
         }
     }
 

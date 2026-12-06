@@ -27,9 +27,15 @@ object PlayerDataManager {
     init {
         directory.safeCreateDirectories()
 
+        // this is node to have one serialization done before initialization finished,
+        // the reason behind that is to have all classes loaded so that if the JAR is hot-swapped,
+        // we can still save the data
         val value = PersistencePlayerData(Uuid.random(), null)
+        @Suppress("RETURN_VALUE_NOT_USED")
         json.encodeToString(value.toJson())
+
         value.helpPreferences.hide(PlayerHelpPreferences.PlayerHelpMessage.COMMUNICATIONS)
+        @Suppress("RETURN_VALUE_NOT_USED")
         json.encodeToString(value.toJson())
     }
 

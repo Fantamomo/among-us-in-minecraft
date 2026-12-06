@@ -8,6 +8,7 @@ import com.fantamomo.mc.amongus.ability.abilities.ReportAbility
 import com.fantamomo.mc.amongus.ability.item.AbilityItem
 import com.fantamomo.mc.amongus.game.Game
 import com.fantamomo.mc.amongus.game.GamePhase
+import com.fantamomo.mc.amongus.manager.ItemManager.markWithGame
 import com.fantamomo.mc.amongus.modification.AssignedModification
 import com.fantamomo.mc.amongus.modification.Modification
 import com.fantamomo.mc.amongus.player.info.DeadReason
@@ -104,11 +105,15 @@ sealed class AbstractAmongUsPlayer(
 
     internal open fun updateHelmet() {
         val helmet = color.toItemStack(armorTrim)
+        helmet.markWithGame()
         if (this is HumanAmongUsPlayer) {
+            @Suppress("UsePropertyAccessSyntax")
             player?.inventory?.setHelmet(helmet)
+            @Suppress("UsePropertyAccessSyntax")
             if (_wardrobeMannequin is Mannequin) wardrobeMannequin?.equipment?.setHelmet(helmet)
         }
         if (!game.morphManager.isMorphed(this)) {
+            @Suppress("UsePropertyAccessSyntax")
             mannequinController.getEntity()?.equipment?.setHelmet(helmet)
         }
         game.updateAllWardrobeInventories()
@@ -154,8 +159,8 @@ sealed class AbstractAmongUsPlayer(
                 this.modification = modification
             }
         }
-        modification?.onGameStart()
         modification?.onStart()
+        modification?.onGameStart()
 
         for (assigned in abilities) {
             for (item in assigned.items) {

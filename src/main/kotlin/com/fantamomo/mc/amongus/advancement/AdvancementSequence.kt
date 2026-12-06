@@ -2,6 +2,7 @@ package com.fantamomo.mc.amongus.advancement
 
 import com.fantamomo.mc.amongus.advancement.utils.step.StepGroupDeclaration
 import com.fantamomo.mc.amongus.advancement.utils.step.StepInfo
+import com.fantamomo.mc.amongus.advancement.utils.step.stepFailed
 import com.fantamomo.mc.amongus.events.AmongUsEvent
 import com.fantamomo.mc.amongus.player.HumanAmongUsPlayer
 import java.util.*
@@ -33,7 +34,7 @@ import kotlin.time.Duration.Companion.seconds
  * ```
  *
  * If the runner returns normally, the advancement is awarded. If it throws, the attempt failed
- * (use [fail], `stepFailed()`, timeouts or guards for that) and the system starts a new attempt.
+ * (use [fail], [stepFailed], timeouts or guards for that) and the system starts a new attempt.
  *
  * # Building blocks
  *
@@ -45,7 +46,7 @@ import kotlin.time.Duration.Companion.seconds
  * | "X must not happen meanwhile"| [forbid], [forbidOwn], [withListener]                                  |
  * | several things at once       | [allOf] (all branches, any order), [race] (first finished branch wins) |
  * | named parts for the GUI      | `step("key") { ... }`, `branch("key") { ... }`                          |
- * | fail the attempt             | [fail], `stepFailed()`                                                  |
+ * | fail the attempt             | [fail], [stepFailed]                                                  |
  *
  * # First action and parallel attempts
  *
@@ -131,6 +132,10 @@ class AdvancementSequence internal constructor(
     internal fun stop() {
         rootFiber?.rootScope?.cancel(SequenceStoppedException())
     }
+
+    /** What every running fiber of this sequence is currently doing (innermost part last), for debugging. */
+    internal val runningParts: List<List<AdvancementSequencePart>>
+        get() = fibers.filter { !it.isFinished }.map { it.parts.toList() }
 
     /** What every fiber of this sequence is currently doing, for logs and debugging. */
     fun describe(): String = if (fibers.isEmpty()) "finished ($result)" else fibers.joinToString()

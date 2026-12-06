@@ -2,6 +2,7 @@ package com.fantamomo.mc.amongus.ability.builder
 
 import com.fantamomo.mc.adventure.text.*
 import com.fantamomo.mc.amongus.languages.string
+import com.fantamomo.mc.amongus.manager.ItemManager.mark
 import com.fantamomo.mc.amongus.player.humanOrNull
 import com.fantamomo.mc.amongus.util.textComponent
 import io.papermc.paper.datacomponent.DataComponentTypes
@@ -69,7 +70,7 @@ class AbilityItemRender<M : ItemMeta>(
     @Suppress("UnstableApiUsage")
     fun toItemStack(): ItemStack {
         val displayNameObject = displayNameObject ?: throw IllegalStateException("displayName not set at ${ctx.abilityItem.ability::class.java.name}/${ctx.ability.definition.id}")
-        val item = itemType.createItemStack(amount, itemTypeConsumer)
+        val item = itemType.createItemStack(amount, itemTypeConsumer).mark(ctx.game)
 
         val timer = cooldownName?.let { ctx.getTimer(it) }
         val remaining = timer?.remaining()

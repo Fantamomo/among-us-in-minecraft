@@ -3,6 +3,7 @@ package com.fantamomo.mc.amongus.player.util
 import com.destroystokyo.paper.entity.ai.PaperCustomGoal
 import com.fantamomo.mc.amongus.data.AmongUsDebug
 import com.fantamomo.mc.amongus.player.bot.goals.CustomGoalDebugName
+import com.fantamomo.mc.amongus.util.internal.NMS
 import net.minecraft.util.debug.DebugGoalInfo
 import net.minecraft.util.debug.DebugGoalInfo.DebugGoal
 import net.minecraft.util.debug.DebugPathInfo
@@ -11,6 +12,7 @@ import net.minecraft.util.debug.DebugValueSource
 import net.minecraft.world.entity.PathfinderMob
 import net.minecraft.world.entity.ai.goal.WrappedGoal
 
+@NMS
 fun registerDebugValues(entity: PathfinderMob, registrar: DebugValueSource.Registration) {
     if (AmongUsDebug.DebugValues.BOT_SHOW_PATH.isEnabled()) {
         registrar.register(DebugSubscriptions.ENTITY_PATHS) {

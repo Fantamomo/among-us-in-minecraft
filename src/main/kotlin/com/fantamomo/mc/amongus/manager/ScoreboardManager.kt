@@ -3,7 +3,11 @@ package com.fantamomo.mc.amongus.manager
 import com.fantamomo.mc.adventure.text.args
 import com.fantamomo.mc.adventure.text.textComponent
 import com.fantamomo.mc.adventure.text.translatable
+import com.fantamomo.mc.amongus.advancement.AdvancementManager
+import com.fantamomo.mc.amongus.advancement.AdvancementSequencePart
+import com.fantamomo.mc.amongus.advancement.ExperimentalAdvancementApi
 import com.fantamomo.mc.amongus.data.AmongUsConfig
+import com.fantamomo.mc.amongus.data.AmongUsDebug
 import com.fantamomo.mc.amongus.game.Game
 import com.fantamomo.mc.amongus.game.GameManager
 import com.fantamomo.mc.amongus.game.GamePhase
@@ -17,6 +21,7 @@ import com.fantamomo.mc.amongus.player.isBot
 import com.fantamomo.mc.amongus.sabotage.SabotageType
 import com.fantamomo.mc.amongus.settings.SettingsKey
 import com.fantamomo.mc.amongus.task.TaskState
+import com.fantamomo.mc.amongus.util.HasGame
 import com.fantamomo.mc.amongus.util.translateTo
 import com.fantamomo.mc.amongus.util.wrapComponent
 import io.papermc.paper.scoreboard.numbers.NumberFormat
@@ -44,7 +49,7 @@ import org.bukkit.scoreboard.DisplaySlot
  * @author Fantamomo
  * @since 1.0-SNAPSHOT
  */
-class ScoreboardManager(private val game: Game) {
+class ScoreboardManager(override val game: Game) : HasGame {
 
     private val scoreboards = mutableMapOf<HumanAmongUsPlayer, AmongUsScoreboard>()
 
@@ -136,6 +141,7 @@ class ScoreboardManager(private val game: Game) {
             charSplitCache.clear()
 
             if (game.phase == GamePhase.LOBBY || game.phase == GamePhase.STARTING) renderLobby()
+            else if (AmongUsDebug.DebugValues.SHOW_ADVANCEMENT_SEQUENCED_IN_SCOREBOARD.isEnabled()) renderSequenceDebug()
             else renderGame()
 
             if (animate) animateInitialSequence()
@@ -375,6 +381,56 @@ class ScoreboardManager(private val game: Game) {
 
                     score(id, SCORE_TASK_START - index, line, numberFormat = format)
                 }
+        }
+
+        /**
+         * Replaces the game scoreboard with the state of the player's sequenced advancements
+         * (see [AmongUsDebug.DebugValues.SHOW_ADVANCEMENT_SEQUENCED_IN_SCOREBOARD]).
+         *
+         * Advancements with attempts past their first action come first (most progress first),
+         * one line per attempt and one indented line per additional parallel fiber.
+         * Advancements only waiting for their first action are summarized in one line.
+         */
+        @OptIn(ExperimentalAdvancementApi::class)
+        private fun renderSequenceDebug() {
+            var index = 0
+            fun line(text: String, color: NamedTextColor) {
+                val id = "$ENTRY_DEBUG_SEQUENCE#$index"
+                register(id)
+                score(id, SCORE_DEBUG_SEQUENCE_START - index, Component.text(text, color), translate = false)
+                index++
+            }
+
+            val supervisors = AdvancementManager.sequenceSupervisors(game, player)
+            val running = supervisors
+                .mapNotNull { supervisor ->
+                    val active = supervisor.attempts.filter { it.isFirstActionCompleted }
+                    if (active.isEmpty()) null else supervisor to active.sortedByDescending { it.completedSteps.size }
+                }
+                .sortedByDescending { [_, active] -> active.first().completedSteps.size }
+            val waiting = supervisors.filter { s -> !s.isDisabled && s.attempts.isNotEmpty() && s.attempts.none { it.isFirstActionCompleted } }
+            val disabled = supervisors.filter { it.isDisabled }
+            val inactive = supervisors.filter { !it.isDisabled && it.attempts.isEmpty() }
+
+            line("${running.size} running, ${waiting.size} waiting", NamedTextColor.YELLOW)
+
+            for ([supervisor, active] in running) {
+                val runner = supervisor.runner
+                line("${runner.advancement.id} (${active.size}x)", NamedTextColor.GOLD)
+                for ([attemptIndex, attempt] in active.withIndex()) {
+                    val fibers = attempt.runningParts.map(::describeFiber).ifEmpty { listOf("-") }
+                    line(
+                        " #${attemptIndex + 1} ${attempt.completedSteps.size}/${runner.allSteps.size} ${fibers.first()}",
+                        NamedTextColor.GRAY
+                    )
+                    fibers.drop(1).forEach { line("    | $it", NamedTextColor.DARK_GRAY) }
+                }
+            }
+
+            if (waiting.isNotEmpty()) line("waiting: ${waiting.joinToString { it.runner.advancement.id }}", NamedTextColor.AQUA)
+            if (disabled.isNotEmpty()) line("disabled: ${disabled.joinToString { it.runner.advancement.id }}", NamedTextColor.RED)
+            // stopped (completed) or not applicable to the current role
+            if (inactive.isNotEmpty()) line("inactive: ${inactive.joinToString { it.runner.advancement.id }}", NamedTextColor.DARK_GRAY)
         }
 
         private fun renderSpacer(scoreValue: Int) {
@@ -749,6 +805,30 @@ class ScoreboardManager(private val game: Game) {
         return result
     }
 
+    /**
+     * A compact description of one fiber: the innermost step, active timeouts and what it is waiting for,
+     * e.g. `kill ⏱10s: PlayerKill`.
+     */
+    @OptIn(ExperimentalAdvancementApi::class)
+    private fun describeFiber(parts: List<AdvancementSequencePart>): String {
+        val step = parts.lastOrNull { it is AdvancementSequencePart.NamedPart } as AdvancementSequencePart.NamedPart?
+        val timeouts = parts.filterIsInstance<AdvancementSequencePart.Timeout>().joinToString("") { " ⏱${it.duration}" }
+        val blocking = parts.lastOrNull { it is AdvancementSequencePart.Blocking } as AdvancementSequencePart.Blocking?
+        val waitingFor = when (blocking) {
+            null -> "running"
+            is AdvancementSequencePart.Blocking.AwaitingEvents ->
+                blocking.events.joinToString("/") { it.simpleName.removeSuffix("Event") }
+            AdvancementSequencePart.Blocking.AwaitingOwnPlayer -> "own player"
+            AdvancementSequencePart.Blocking.AwaitingCustomLogic -> "custom"
+            AdvancementSequencePart.Blocking.AwaitingCondition -> "condition"
+            AdvancementSequencePart.Blocking.AwaitingInfinity -> "forever"
+            is AdvancementSequencePart.Blocking.Delay -> "delay ${blocking.duration}"
+            is AdvancementSequencePart.Blocking.Parallel ->
+                "${if (blocking.requireAll) "allOf" else "race"}(${blocking.branches})"
+        }
+        return "${step?.key ?: "-"}$timeouts: $waitingFor"
+    }
+
     internal fun onPlayerRejoin(amongUsPlayer: AmongUsPlayer) {
         scoreboards[amongUsPlayer]?.show()
     }
@@ -768,6 +848,7 @@ class ScoreboardManager(private val game: Game) {
         private const val ENTRY_LOBBY_NAME = "lobby_name"
         private const val ENTRY_LOBBY_INFO = "lobby_info"
         private const val ENTRY_LOBBY_SETTING = "lobby_setting"
+        private const val ENTRY_DEBUG_SEQUENCE = "debug_sequence"
 
         private const val SCORE_ROLE_HEADER = 1000
         private const val SCORE_ROLE_DESC_START = 900
@@ -775,6 +856,8 @@ class ScoreboardManager(private val game: Game) {
         private const val SCORE_DEATH = 700
         private const val SCORE_TASK_START = 400
         private const val SPACER_ROLE = 600
+
+        private const val SCORE_DEBUG_SEQUENCE_START = 1000
 
         private const val SCORE_LOBBY_CODE = 1000
         private const val SCORE_LOBBY_NAME = 950

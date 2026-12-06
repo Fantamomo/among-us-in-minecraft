@@ -2,6 +2,7 @@ package com.fantamomo.mc.amongus.player
 
 import com.fantamomo.mc.amongus.AmongUs
 import com.fantamomo.mc.amongus.command.Permissions
+import com.fantamomo.mc.amongus.manager.ItemManager.mark
 import com.fantamomo.mc.amongus.task.GuiAssignedTask
 import com.fantamomo.mc.amongus.util.RefPersistentDataType
 import com.fantamomo.mc.amongus.util.hideTooltip
@@ -77,7 +78,7 @@ class WardrobeInventory private constructor(
 
     private fun buildMain() {
         if (owner.player?.hasPermission(Permissions.SET_PLAYER_COLOR) == true) {
-            val colorItem = owner.color.rawItemStack()
+            val colorItem = owner.color.rawItemStack().mark(owner.game)
             colorItem.editPersistentDataContainer {
                 it.set(
                     KEY_MAIN,
@@ -146,7 +147,7 @@ class WardrobeInventory private constructor(
         var index = 0
         PlayerColor.entries.forEach { color ->
             if (color.restricted && !allowRestricted) return@forEach
-            val item = color.rawItemStack()
+            val item = color.rawItemStack().mark(owner.game)
             val lore = mutableListOf<Component>()
             if (color == owner.color) {
                 item.setData(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true)

@@ -1,8 +1,12 @@
 package com.fantamomo.mc.amongus.util
 
 import com.fantamomo.mc.amongus.player.BotAmongUsPlayer
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 
 object BotsJoinMessages {
+    private val logger: Logger = LoggerFactory.getLogger(BotsJoinMessages::class.java)
+
     private val messages: List<String>
 
     init {
@@ -21,7 +25,11 @@ object BotsJoinMessages {
                         }
                 } ?: listOf()
             } catch (e: Exception) {
+                logger.warn("Failed to load bots-join-messages.txt", e)
             }
+        }
+        if (messages.isEmpty()) {
+            logger.warn("No bots join messages found, please report this to the plugin author")
         }
         this.messages = messages
     }

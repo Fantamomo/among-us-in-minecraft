@@ -18,6 +18,7 @@ import com.fantamomo.mc.amongus.game.GamePhase
 import com.fantamomo.mc.amongus.integration.voicechat.AmongUsVoiceChatPlugin
 import com.fantamomo.mc.amongus.languages.component
 import com.fantamomo.mc.amongus.manager.EntityManager
+import com.fantamomo.mc.amongus.manager.ItemManager.markWithGame
 import com.fantamomo.mc.amongus.modification.Modification
 import com.fantamomo.mc.amongus.role.Team
 import com.fantamomo.mc.amongus.role.crewmates.CrewmateRole
@@ -70,6 +71,7 @@ class HumanAmongUsPlayer internal constructor(
 
     val persistencePlayerData = PlayerDataManager.get(uuid.toKotlinUuid())
 
+    @Suppress("PropertyName")
     internal var _wardrobeMannequin: Any? = NOT_SPAWNED
 
     var wardrobeMannequin: Mannequin?
@@ -87,7 +89,8 @@ class HumanAmongUsPlayer internal constructor(
                             RefPersistentDataType.refPersistentDataType(),
                             RefPersistentDataType.newRef(this)
                         )
-                        mannequin.equipment.setHelmet(color.toItemStack(armorTrim))
+                        @Suppress("UsePropertyAccessSyntax")
+                        mannequin.equipment.setHelmet(color.toItemStack(armorTrim).markWithGame())
                         EntityManager.addEntityToRemoveOnEnd(game, mannequin)
                     }
                 }
@@ -157,8 +160,9 @@ class HumanAmongUsPlayer internal constructor(
         entity.teleport(to)
     }
 
-    override var color: PlayerColor = persistencePlayerData.color?.takeIf { color -> game.players.none { it.color == color } }
-        ?: game.randomPlayerColor()
+    override var color: PlayerColor =
+        persistencePlayerData.color?.takeIf { color -> game.players.none { it.color == color } }
+            ?: game.randomPlayerColor()
         internal set(value) {
             field = value
             persistencePlayerData.color = value
@@ -176,8 +180,10 @@ class HumanAmongUsPlayer internal constructor(
     val statistics = PlayerStatistics(uuid.toKotlinUuid())
     val helpPreferences = persistencePlayerData.helpPreferences
 
+    @Suppress("UsePropertyAccessSyntax")
     override fun updateHelmet() {
         val helmet = color.toItemStack(armorTrim)
+        helmet.markWithGame()
         player?.inventory?.setHelmet(helmet)
         if (_wardrobeMannequin is Mannequin) wardrobeMannequin?.equipment?.setHelmet(helmet)
         if (!game.morphManager.isMorphed(this)) {
@@ -214,6 +220,7 @@ class HumanAmongUsPlayer internal constructor(
                 CustomPersistentDataTypes.UUID
             ) == uuid
         ) {
+            @Suppress("UsePropertyAccessSyntax")
             player.setItemOnCursor(new)
         }
     }
@@ -249,8 +256,8 @@ class HumanAmongUsPlayer internal constructor(
                 this.modification = modification
             }
         }
-        modification?.onGameStart()
         modification?.onStart()
+        modification?.onGameStart()
         if (player != null) {
             for (assigned in abilities) {
                 for (item in assigned.items) {

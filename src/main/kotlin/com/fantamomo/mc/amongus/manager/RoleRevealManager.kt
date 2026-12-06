@@ -8,10 +8,12 @@ import com.fantamomo.mc.amongus.game.Game
 import com.fantamomo.mc.amongus.game.GamePhase
 import com.fantamomo.mc.amongus.languages.component
 import com.fantamomo.mc.amongus.languages.string
+import com.fantamomo.mc.amongus.manager.ItemManager.markWithGame
 import com.fantamomo.mc.amongus.player.AmongUsPlayer
 import com.fantamomo.mc.amongus.player.HumanAmongUsPlayer
 import com.fantamomo.mc.amongus.player.humanOrNull
 import com.fantamomo.mc.amongus.player.isBot
+import com.fantamomo.mc.amongus.util.HasGame
 import com.fantamomo.mc.amongus.util.internal.NMS
 import io.papermc.paper.datacomponent.item.ResolvableProfile
 import net.kyori.adventure.text.Component
@@ -22,12 +24,13 @@ import org.bukkit.Location
 import org.bukkit.craftbukkit.entity.CraftEntity
 import org.bukkit.craftbukkit.entity.CraftPlayer
 import org.bukkit.entity.*
+import org.bukkit.inventory.ItemStack
 import org.bukkit.util.Transformation
 import org.bukkit.util.Vector
 import org.joml.AxisAngle4f
 import org.joml.Vector3f
 
-class RoleRevealManager(val game: Game) {
+class RoleRevealManager(override val game: Game) : HasGame {
 
     internal var viewEntity: ArmorStand? = null
         private set
@@ -64,7 +67,7 @@ class RoleRevealManager(val game: Game) {
             p.showEntity(AmongUs, viewEntity)
             p.setCamera(viewEntity)
 
-            val entities = spawnRevealEntities(lobbySpawn, forward, player)
+            val entities = spawnRevealEntities(lobbySpawn, forward, player,)
             playerEntities[player] = entities
             entities.showTo(p)
             playerAbilityIndex[player] = 0
@@ -121,7 +124,8 @@ class RoleRevealManager(val game: Game) {
             it.isVisibleByDefault = false
             it.isInvulnerable = true
             it.isImmovable = true
-            it.equipment.setHelmet(player.color.toItemStack(player.armorTrim))
+            @Suppress("UsePropertyAccessSyntax")
+            it.equipment.setHelmet(player.color.toItemStack(player.armorTrim).markWithGame())
             it.profile = ResolvableProfile.resolvableProfile(player.profile)
             EntityManager.addEntityToRemoveOnEnd(game, it)
         }
@@ -189,6 +193,7 @@ class RoleRevealManager(val game: Game) {
 
         val itemDisplay = game.world.spawn(itemLoc, ItemDisplay::class.java) {
             it.isVisibleByDefault = false
+            @Suppress("UsePropertyAccessSyntax")
             it.setItemStack(item.displayItem.createItemStack())
             it.billboard = Display.Billboard.CENTER
             it.transformation = Transformation(

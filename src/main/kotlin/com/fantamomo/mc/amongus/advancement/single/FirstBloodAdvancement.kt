@@ -6,7 +6,7 @@ import org.bukkit.inventory.ItemType
 
 object FirstBloodAdvancement : SingleAdvancement("first_blood") {
     @Suppress("UnstableApiUsage")
-    override val icon: ItemType = ItemType.IRON_SWORD
+    override val icon: ItemType get() = ItemType.IRON_SWORD
 
     override fun AdvancementListenerScope<AssignedSingleAdvancement>.listen() {
         val kills = player.statistics.kills

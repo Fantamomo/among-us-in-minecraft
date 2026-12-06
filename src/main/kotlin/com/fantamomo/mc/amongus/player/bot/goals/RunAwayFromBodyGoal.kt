@@ -2,11 +2,13 @@ package com.fantamomo.mc.amongus.player.bot.goals
 
 import com.fantamomo.mc.amongus.player.bot.AmongUsZombie
 import com.fantamomo.mc.amongus.player.bot.nav.NavNode
+import com.fantamomo.mc.amongus.util.internal.NMS
 import com.fantamomo.mc.amongus.util.randomWithWeights
 import net.minecraft.world.entity.ai.goal.PanicGoal
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 
+@NMS
 class RunAwayFromBodyGoal(mob: AmongUsZombie, speedModifier: Double = 1.5) : PanicGoal(mob, speedModifier) {
     val player = mob.controller.player
 

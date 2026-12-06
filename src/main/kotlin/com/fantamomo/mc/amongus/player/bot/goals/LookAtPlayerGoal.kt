@@ -3,12 +3,14 @@ package com.fantamomo.mc.amongus.player.bot.goals
 import com.fantamomo.mc.amongus.player.AmongUsMannequin
 import com.fantamomo.mc.amongus.player.BotAmongUsPlayer
 import com.fantamomo.mc.amongus.player.bot.AmongUsZombie
+import com.fantamomo.mc.amongus.util.internal.NMS
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.ai.goal.Goal
 import net.minecraft.world.entity.ai.targeting.TargetingConditions
 import net.minecraft.world.entity.decoration.Mannequin
 import java.util.*
 
+@NMS
 class LookAtPlayerGoal(
     private val mob: AmongUsZombie,
     private val lookDistance: Float,

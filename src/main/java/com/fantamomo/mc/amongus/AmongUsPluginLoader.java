@@ -1,5 +1,10 @@
+
 package com.fantamomo.mc.amongus;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import io.papermc.paper.plugin.loader.PluginClasspathBuilder;
 import io.papermc.paper.plugin.loader.PluginLoader;
 import io.papermc.paper.plugin.loader.library.impl.MavenLibraryResolver;
@@ -11,8 +16,13 @@ import org.jspecify.annotations.NonNull;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URL;
 import java.net.URLConnection;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
 import java.util.jar.Manifest;
 
 /**
@@ -32,86 +42,178 @@ import java.util.jar.Manifest;
  * @author Fantamomo
  * @version 2.0
  */
-@SuppressWarnings("UnstableApiUsage")
+@SuppressWarnings(
+        {"UnstableApiUsage",
+                "unused"} // this class is directly initialized by the Paper PluginManager
+)
 public class AmongUsPluginLoader implements PluginLoader {
 
-    private String getJarType() {
-        Manifest manifest = null;
-        try {
-            URL url = this.getClass().getClassLoader().getResource("META-INF/MANIFEST.MF");
-            if (url != null) {
-                URLConnection connection = url.openConnection();
-                connection.setUseCaches(false);
-                try (InputStream inputStream = connection.getInputStream()) {
-                    manifest = new Manifest(inputStream);
-                }
-            }
-        } catch (IOException ignore) {
-        }
-        if (manifest == null) {
-            return "unknown";
-        }
-        String value = manifest.getMainAttributes().getValue("Jar-Type");
-        return value == null ? "unknown" : value.toLowerCase();
-    }
+    private static final String DEPENDENCIES_FILE = "dependencies.json";
+    private static final String MANIFEST_FILE = "META-INF/MANIFEST.MF";
+    private static final String JAR_TYPE_ATTRIBUTE = "Jar-Type";
 
     @Override
     public void classloader(@NonNull PluginClasspathBuilder classpathBuilder) {
-        String jarType = getJarType();
         ComponentLogger logger = classpathBuilder.getContext().getLogger();
+        String jarType = getJarType(logger);
+
         switch (jarType) {
-            case "standalone":
+            case "standalone" -> {
                 return;
-            case "thin":
-                logger.warn("Detected thin jar, the plugin will not work");
-                logger.warn("Please switch to the lite or standalone jar types");
-                logger.warn("The plugin will throw an exception");
+            }
+            case "thin" -> {
+                logger.warn("Detected thin jar. The plugin will not work.");
+                logger.warn("Please use the lite or standalone jar.");
                 return;
-            case "unknown":
-                logger.warn("Could not determine jar type, proceeding with dependency resolution");
-                break;
-            case "lite":
-                logger.info("Detected lite jar, proceeding with dependency resolution");
-                break;
-            default:
-                logger.warn("Unknown jar type: {}, proceeding with dependency resolution", jarType);
-                break;
+            }
+            case "lite" -> logger.info("Detected lite jar, resolving dependencies");
+            case "unknown" -> logger.warn("Could not determine jar type, resolving dependencies anyway");
+            default -> logger.warn("Unknown jar type '{}', resolving dependencies anyway", jarType);
         }
 
-        MavenLibraryResolver centralResolver = new MavenLibraryResolver();
+        try {
+            loadDependencies(classpathBuilder, logger);
+        } catch (MalformedURLException e) {
+            logger.error("Failed to resolve dependencies", e);
+        }
+    }
 
-        centralResolver.addRepository(
-                new RemoteRepository.Builder(
-                        "central",
-                        "default",
-                        MavenLibraryResolver.MAVEN_CENTRAL_DEFAULT_MIRROR
-                ).build()
-        );
+    private void loadDependencies(PluginClasspathBuilder classpathBuilder, ComponentLogger logger)
+            throws MalformedURLException {
 
-        centralResolver.addDependency(new Dependency(new DefaultArtifact("org.jetbrains.kotlin:kotlin-stdlib:2.5.0-Beta2"), null));
-        centralResolver.addDependency(new Dependency(new DefaultArtifact("org.jetbrains.kotlinx:kotlinx-serialization-json:1.12.0"), null));
-        centralResolver.addDependency(new Dependency(new DefaultArtifact("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0"), null));
-        centralResolver.addDependency(new Dependency(new DefaultArtifact("ai.koog:koog-agents-jvm:1.3.0"), null));
-        centralResolver.addDependency(new Dependency(new DefaultArtifact("ai.koog:prompt-executor-openrouter-client-jvm:1.3.0"), null));
+        JsonObject config = readDependencies(logger);
+        if (config == null) {
+            return;
+        }
 
-        MavenLibraryResolver inventiveResolver = new MavenLibraryResolver();
+        JsonArray repositoriesConfig = config.getAsJsonArray("repositories");
+        JsonArray dependenciesConfig = config.getAsJsonArray("dependencies");
 
-        inventiveResolver.addRepository(
-                new RemoteRepository.Builder(
-                        "inventive-repo",
-                        "default",
-                        "https://repo.inventivetalent.org/repository/public/"
-                ).build()
-        );
+        if (repositoriesConfig == null || dependenciesConfig == null) {
+            logger.error("dependencies.json must contain 'repositories' and 'dependencies' arrays");
+            return;
+        }
 
-        inventiveResolver.addDependency(
-                new Dependency(
-                        new DefaultArtifact("org.mineskin:java-client:3.2.7"),
-                        null
-                )
-        );
+        Map<String, MavenLibraryResolver> repositories = new HashMap<>();
 
-        classpathBuilder.addLibrary(centralResolver);
-        classpathBuilder.addLibrary(inventiveResolver);
+        for (JsonElement element : repositoriesConfig) {
+            if (!element.isJsonPrimitive() || !element.getAsJsonPrimitive().isString()) {
+                logger.warn("Skipping invalid repository entry: {}", element);
+                continue;
+            }
+
+            String repositoryUrl = element.getAsString();
+            URL url = URI.create(repositoryUrl).toURL();
+
+            MavenLibraryResolver resolver = new MavenLibraryResolver();
+            resolver.addRepository(new RemoteRepository.Builder(
+                    url.getHost(),
+                    "default",
+                    // using the central maven repository to download the dependencies,
+                    // would be a CDN which is against Terms of Service,
+                    // so we replace it with a mirror
+                    "repo.maven.apache.org".equals(url.getHost())
+                            ? MavenLibraryResolver.MAVEN_CENTRAL_DEFAULT_MIRROR
+                            : repositoryUrl
+            ).build());
+
+            repositories.put(repositoryUrl, resolver);
+        }
+
+        for (JsonElement element : dependenciesConfig) {
+            if (!element.isJsonObject()) {
+                logger.warn("Skipping invalid dependency entry: {}", element);
+                continue;
+            }
+
+            JsonObject dependency = element.getAsJsonObject();
+
+            if (!dependency.has("group")
+                    || !dependency.has("artifact")
+                    || !dependency.has("version")
+                    || !dependency.has("repository")) {
+                logger.warn("Skipping incomplete dependency entry: {}", dependency);
+                continue;
+            }
+
+            String groupId = dependency.get("group").getAsString();
+            String artifactId = dependency.get("artifact").getAsString();
+            String version = dependency.get("version").getAsString();
+
+            JsonObject repository = dependency.getAsJsonObject("repository");
+            if (repository == null || !repository.has("url")) {
+                logger.warn("Skipping dependency with invalid repository: {}", dependency);
+                continue;
+            }
+
+            String repositoryUrl = repository.get("url").getAsString();
+            MavenLibraryResolver resolver = repositories.get(repositoryUrl);
+
+            if (resolver == null) {
+                logger.warn("No resolver found for repository '{}'", repositoryUrl);
+                continue;
+            }
+
+            resolver.addDependency(new Dependency(
+                    new DefaultArtifact(groupId + ":" + artifactId + ":" + version),
+                    null
+            ));
+        }
+
+        repositories.values().forEach(classpathBuilder::addLibrary);
+    }
+
+    private JsonObject readDependencies(ComponentLogger logger) {
+        try {
+            URL resource = getClass().getClassLoader().getResource(DEPENDENCIES_FILE);
+
+            if (resource == null) {
+                logger.error("Could not find {}", DEPENDENCIES_FILE);
+                return null;
+            }
+
+            URLConnection connection = resource.openConnection();
+            connection.setUseCaches(false);
+
+            try (InputStream input = connection.getInputStream()) {
+                JsonElement element = JsonParser.parseReader(new java.io.InputStreamReader(input));
+
+                if (!element.isJsonObject()) {
+                    logger.error("{} must contain a JSON object", DEPENDENCIES_FILE);
+                    return null;
+                }
+
+                return element.getAsJsonObject();
+            }
+        } catch (IOException | RuntimeException e) {
+            logger.error("Failed to load {}", DEPENDENCIES_FILE, e);
+            return null;
+        }
+    }
+
+    private String getJarType(ComponentLogger logger) {
+        try {
+            URL resource = getClass().getClassLoader().getResource(MANIFEST_FILE);
+
+            if (resource == null) {
+                logger.warn("Could not find {}", MANIFEST_FILE);
+                return "unknown";
+            }
+
+            URLConnection connection = resource.openConnection();
+            connection.setUseCaches(false);
+
+            try (InputStream input = connection.getInputStream()) {
+                Manifest manifest = new Manifest(input);
+                String jarType = manifest.getMainAttributes().getValue(JAR_TYPE_ATTRIBUTE);
+
+                return jarType == null
+                        ? "unknown"
+                        : jarType.toLowerCase(Locale.ROOT);
+            }
+        } catch (IOException e) {
+            logger.error("Failed to read manifest", e);
+            return "unknown";
+        }
     }
 }

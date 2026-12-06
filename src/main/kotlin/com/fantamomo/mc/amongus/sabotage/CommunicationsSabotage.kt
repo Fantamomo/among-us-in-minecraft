@@ -12,14 +12,11 @@ import com.fantamomo.mc.amongus.languages.numeric
 import com.fantamomo.mc.amongus.languages.string
 import com.fantamomo.mc.amongus.manager.ActionBarManager
 import com.fantamomo.mc.amongus.manager.EntityManager
+import com.fantamomo.mc.amongus.manager.ItemManager.mark
+import com.fantamomo.mc.amongus.manager.ItemManager.markWithGame
 import com.fantamomo.mc.amongus.manager.waypoint.FixedWaypointPosProvider
 import com.fantamomo.mc.amongus.manager.waypoint.WaypointManager
-import com.fantamomo.mc.amongus.player.AmongUsPlayer
-import com.fantamomo.mc.amongus.player.PlayerHelpPreferences
-import com.fantamomo.mc.amongus.player.humanOrNull
-import com.fantamomo.mc.amongus.player.isAlive
-import com.fantamomo.mc.amongus.player.isHuman
-import com.fantamomo.mc.amongus.player.mannequin
+import com.fantamomo.mc.amongus.player.*
 import com.fantamomo.mc.amongus.util.accuracyToColor
 import com.fantamomo.mc.amongus.util.getAimAccuracy
 import net.kyori.adventure.text.Component
@@ -88,6 +85,7 @@ class CommunicationsSabotage(
             val item = ItemType.PLAYER_HEAD.createItemStack {
                 it.playerProfile = profile
             }
+            item.markWithGame()
 
             val spawnLocation = position.clone().add(0.5, 0.5, 0.5)
 
@@ -105,6 +103,7 @@ class CommunicationsSabotage(
             }
 
             position.world.spawn(spawnLocation, ItemDisplay::class.java) {
+                @Suppress("UsePropertyAccessSyntax")
                 it.setItemStack(item)
                 it.itemDisplayTransform = ItemDisplayTransform.HEAD
                 it.isVisibleByDefault = false

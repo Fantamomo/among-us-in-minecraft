@@ -5,6 +5,7 @@ import com.fantamomo.mc.amongus.AmongUs
 import com.fantamomo.mc.amongus.command.Permissions
 import com.fantamomo.mc.amongus.data.AmongUsDebug
 import com.fantamomo.mc.amongus.languages.string
+import com.fantamomo.mc.amongus.manager.ItemManager.mark
 import com.fantamomo.mc.amongus.player.HumanAmongUsPlayer
 import com.fantamomo.mc.amongus.task.GuiAssignedTask
 import com.fantamomo.mc.amongus.util.splitLinesPreserveStyles
@@ -185,6 +186,7 @@ class SettingsInventory(
         val key = keyRaw as SettingsKey<Any, *>
         val value = settings[key]
         val item = key.type.itemRepresentation(value)
+        item.mark(owner.game)
 
         val itemName = textComponent(owner.locale) {
             append(key.settingsDisplayName)

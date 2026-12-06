@@ -6,12 +6,13 @@ import com.fantamomo.mc.amongus.events.roles.PhantomExitGhostStateEvent
 import com.fantamomo.mc.amongus.game.Game
 import com.fantamomo.mc.amongus.player.AmongUsPlayer
 import com.fantamomo.mc.amongus.settings.SettingsKey
+import com.fantamomo.mc.amongus.util.HasGame
 import com.fantamomo.mc.amongus.util.log.elements.GhostFormActionElements
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Instant
 
-class GhostFormManager(val game: Game) {
+class GhostFormManager(override val game: Game) : HasGame {
     private val players: MutableMap<AmongUsPlayer, GhostPlayer> = mutableMapOf()
 
     class GhostPlayer(
@@ -20,7 +21,9 @@ class GhostFormManager(val game: Game) {
         val ghostCooldown: AbilityTimer?
     ) {
         val remainingTime: Duration
-            get() = (player.game.settings[SettingsKey.ROLES.GHOST.FORM_DURATION] - (Clock.System.now() - start)).takeIf { it > Duration.ZERO } ?: Duration.ZERO
+            get() = (player.game.settings[SettingsKey.ROLES.GHOST.FORM_DURATION] - (Clock.System.now() - start))
+                .takeIf { it > Duration.ZERO }
+                ?: Duration.ZERO
 
         init {
             player.game.actionLog.add(GhostFormActionElements.Enter(player.uuid))

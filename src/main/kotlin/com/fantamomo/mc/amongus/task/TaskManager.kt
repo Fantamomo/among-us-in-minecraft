@@ -14,6 +14,7 @@ import com.fantamomo.mc.amongus.player.*
 import com.fantamomo.mc.amongus.sabotage.SabotageType
 import com.fantamomo.mc.amongus.settings.SettingsKey
 import com.fantamomo.mc.amongus.task.GuiAssignedTask.Companion.MOVEABLE_ITEM_KEY
+import com.fantamomo.mc.amongus.util.HasGame
 import com.fantamomo.mc.amongus.util.data.TaskBarUpdateEnum
 import com.fantamomo.mc.amongus.util.isSameBlockPosition
 import com.fantamomo.mc.amongus.util.log.elements.TaskActionElements
@@ -27,7 +28,7 @@ import org.bukkit.entity.BlockDisplay
 import org.bukkit.entity.Player
 import org.bukkit.persistence.PersistentDataType
 
-class TaskManager(val game: Game) {
+class TaskManager(override val game: Game) : HasGame {
     private val tasks: MutableMap<AmongUsPlayer, MutableSet<RegisteredTask>> = mutableMapOf()
     private var commsSabotage: Boolean = game.sabotageManager.isSabotage(SabotageType.Communications)
     private val bossbar = BossBar.bossBar(

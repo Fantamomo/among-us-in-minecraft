@@ -3,11 +3,11 @@ package com.fantamomo.mc.amongus.player.bot
 import com.fantamomo.mc.amongus.data.AmongUsDebug
 import com.fantamomo.mc.amongus.manager.EntityManager
 import com.fantamomo.mc.amongus.player.util.registerDebugValues
+import com.fantamomo.mc.amongus.util.internal.NMS
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.util.debug.DebugValueSource
 import net.minecraft.world.DifficultyInstance
 import net.minecraft.world.entity.EntitySpawnReason
-import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.EntityTypes
 import net.minecraft.world.entity.SpawnGroupData
 import net.minecraft.world.entity.monster.zombie.Zombie
@@ -17,6 +17,7 @@ import org.bukkit.craftbukkit.CraftWorld
 import org.bukkit.craftbukkit.entity.CraftZombie
 import org.bukkit.event.entity.CreatureSpawnEvent
 
+@NMS
 class AmongUsZombie internal constructor(val controller: BotController, level: ServerLevel) :
     Zombie(EntityTypes.ZOMBIE, level) {
 
@@ -27,7 +28,7 @@ class AmongUsZombie internal constructor(val controller: BotController, level: S
         isPermanentlyInvulnerable = true
         isSilent = true
         bukkitEntity.isVisibleByDefault = AmongUsDebug.isEnabled(AmongUsDebug.DebugValues.BOT_SHOW_ZOMBIE)
-        (bukkitEntity as CraftZombie).removeWhenFarAway = false
+        (bukkitEntity as CraftZombie).isPersistent = true
         collides = false
         persist = true
         setCanPickUpLoot(false)

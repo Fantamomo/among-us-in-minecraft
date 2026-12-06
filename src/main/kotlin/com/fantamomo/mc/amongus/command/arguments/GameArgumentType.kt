@@ -9,6 +9,7 @@ import com.fantamomo.mc.amongus.game.GameManager
 import com.fantamomo.mc.amongus.game.GamePhase
 import com.fantamomo.mc.amongus.languages.numeric
 import com.fantamomo.mc.amongus.languages.string
+import com.fantamomo.mc.amongus.util.internal.NMS
 import com.mojang.brigadier.LiteralMessage
 import com.mojang.brigadier.StringReader
 import com.mojang.brigadier.arguments.StringArgumentType
@@ -62,6 +63,7 @@ class GameArgumentType(
             }
             val code = game.code
             if (!code.startsWith(input, ignoreCase = true)) continue
+            @NMS
             builder.suggest(code, AdventureComponent(textComponent {
                 translatable("command.success.admin.game.list.game") {
                     args {

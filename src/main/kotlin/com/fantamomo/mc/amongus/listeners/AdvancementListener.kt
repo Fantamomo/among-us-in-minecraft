@@ -13,7 +13,7 @@ object AdvancementListener : Listener {
 
     @EventHandler(priority = EventPriority.NORMAL)
     fun onCriterionGrantEvent(event: PlayerAdvancementCriterionGrantEvent) {
-        val amongUsPlayer = PlayerManager.getPlayer(event.player) ?: return
+        if (PlayerManager.getPlayer(event.player) == null) return
         event.isCancelled = true
     }
 

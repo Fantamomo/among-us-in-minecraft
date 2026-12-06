@@ -1,0 +1,1 @@
+package com.fantamomo.mc.amongus.settings

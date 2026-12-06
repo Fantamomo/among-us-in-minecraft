@@ -1,5 +1,6 @@
 package com.fantamomo.mc.amongus.player
 
+import com.fantamomo.mc.amongus.manager.ItemManager.mark
 import com.fantamomo.mc.amongus.util.hideTooltip
 import io.papermc.paper.datacomponent.DataComponentTypes
 import net.kyori.adventure.key.Key
@@ -55,8 +56,12 @@ enum class PlayerColor(val color: Color, val helmet: ItemType.Typed<out ArmorMet
 
     constructor(color: Color) : this(color, ItemType.LEATHER_HELMET, false)
 
+    /**
+     * Callers need to call [com.fantamomo.mc.amongus.manager.ItemManager.mark] on the returned item stack.
+     */
     fun toItemStack(trim: ArmorTrim? = null) = helmet.createItemStack { config ->
         if (config is ColorableArmorMeta) {
+            @Suppress("UsePropertyAccessSyntax")
             config.setColor(color)
         }
         if (trim != null) config.trim = trim
@@ -66,8 +71,12 @@ enum class PlayerColor(val color: Color, val helmet: ItemType.Typed<out ArmorMet
         hideTooltip()
     }
 
+    /**
+     * Callers need to call [com.fantamomo.mc.amongus.manager.ItemManager.mark] on the returned item stack.
+     */
     fun rawItemStack() = helmet.createItemStack { config ->
         if (config is ColorableArmorMeta) {
+            @Suppress("UsePropertyAccessSyntax")
             config.setColor(color)
         }
     }

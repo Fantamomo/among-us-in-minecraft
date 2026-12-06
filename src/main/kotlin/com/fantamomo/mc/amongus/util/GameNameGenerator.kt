@@ -242,7 +242,7 @@ object GameNameGenerator {
         }
 
         if (candidates.isNotEmpty()) {
-            val (own, general) = candidates.random(random)
+            val [own, general] = candidates.random(random)
             val pool = when {
                 own.isEmpty() -> general
                 general.isEmpty() -> own

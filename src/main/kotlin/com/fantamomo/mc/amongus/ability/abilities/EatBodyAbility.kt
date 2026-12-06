@@ -7,6 +7,7 @@ import com.fantamomo.mc.amongus.ability.item.AbilityItem
 import com.fantamomo.mc.amongus.player.AmongUsPlayer
 import com.fantamomo.mc.amongus.player.bot.goals.EatBodyGoal
 import com.fantamomo.mc.amongus.role.neutral.CannibalRole
+import com.fantamomo.mc.amongus.util.internal.NMS
 import net.kyori.adventure.text.Component
 import org.bukkit.inventory.ItemType
 
@@ -29,6 +30,7 @@ object EatBodyAbility : Ability<EatBodyAbility, EatBodyAbility.AssignedEatBodyAb
 
                 requiresAlive()
 
+                @NMS
                 registerGoals { selector, zombie, item ->
                     selector.addGoal(1, EatBodyGoal(zombie))
                 }

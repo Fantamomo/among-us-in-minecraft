@@ -67,6 +67,8 @@ object VoiceChatEventListener {
 
         VoiceChatProximityChecker.markSpeaking(sender)
 
+        var sendAtLeastOnce = false
+
         fun sendIfInReach(receiver: AmongUsPlayer, connection: VoicechatConnection, category: String?) {
             val audibility = VoiceChatProximityChecker.resolve(
                 sender,
@@ -92,6 +94,7 @@ object VoiceChatEventListener {
                     event.voicechat.sendLocationalSoundPacketTo(connection, packet)
                 }
             }
+            sendAtLeastOnce = true
         }
 
         for (receiver in sender.game.players) {
@@ -144,6 +147,10 @@ object VoiceChatEventListener {
                 .build()
 
             event.voicechat.sendStaticSoundPacketTo(connection, packet)
+            sendAtLeastOnce = true
+        }
+        if (sendAtLeastOnce) {
+            sender.game.voiceChatUsedAtLeastOnce = true
         }
     }
 

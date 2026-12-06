@@ -15,6 +15,9 @@ interface SettingsType<T : Any> {
 
     fun componentRepresentation(value: T) = Component.text(stringRepresentation(value))
 
+    /**
+     * Implements do not need to call [com.fantamomo.mc.amongus.manager.ItemManager.mark] on the item stack they return.
+     */
     fun itemRepresentation(value: T): ItemStack
 
     fun onItemClick(current: T, action: ClickType): T

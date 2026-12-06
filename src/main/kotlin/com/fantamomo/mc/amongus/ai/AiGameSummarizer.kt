@@ -4,6 +4,7 @@ import com.fantamomo.mc.amongus.game.Game
 import com.fantamomo.mc.amongus.manager.MeetingManager
 import com.fantamomo.mc.amongus.player.info.DeadReason
 import com.fantamomo.mc.amongus.player.isAlive
+import com.fantamomo.mc.amongus.util.HasGame
 import com.fantamomo.mc.amongus.util.log.ActionLog
 import com.fantamomo.mc.amongus.util.log.elements.GameActionElements
 import com.fantamomo.mc.amongus.util.log.elements.MeetingActionElement
@@ -15,7 +16,7 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import java.util.*
 import kotlin.time.DurationUnit
 
-class AiGameSummarizer(val game: Game) {
+class AiGameSummarizer(override val game: Game) : HasGame {
     private val alive: MutableList<String> = mutableListOf()
     private val dead: MutableList<String> = mutableListOf()
     private val events: MutableList<String> = mutableListOf()
@@ -36,7 +37,7 @@ class AiGameSummarizer(val game: Game) {
                 val reason = when (val deadReason = player.deadReason) {
                     null -> "unknown"
                     is DeadReason.Murdered -> "murdered by ${deadReason.murderer.name}"
-                    is DeadReason.Poisoned -> "poisened by ${deadReason.witch.name}"
+                    is DeadReason.Poisoned -> "poisoned by ${deadReason.witch.name}"
                     else -> PlainTextComponentSerializer.plainText().serialize(deadReason.name.translateTo(Locale.ENGLISH))
                 }
                 dead.add("${player.name} ($reason)")
@@ -83,13 +84,18 @@ class AiGameSummarizer(val game: Game) {
             when (val action = entry.type) {
 
                 is PlayerActionElements.PlayerDeath -> {
-                    val reason = action.reason
-                    if (reason is DeadReason.Murdered) {
-                        "$time: ${reason.murderer.name} killed ${game.getPlayer(action.player)!!.name}"
-                    } else if (reason is DeadReason.Poisoned) {
-                        "$time: ${reason.witch.name} poisened ${game.getPlayer(action.player)!!.name}"
-                    } else {
-                        "$time: ${game.getPlayer(action.player)!!.name} died (${reason})"
+                    when (val reason = action.reason) {
+                        is DeadReason.Murdered -> {
+                            "$time: ${reason.murderer.name} killed ${game.getPlayer(action.player)!!.name}"
+                        }
+
+                        is DeadReason.Poisoned -> {
+                            "$time: ${reason.witch.name} poisoned ${game.getPlayer(action.player)!!.name}"
+                        }
+
+                        else -> {
+                            "$time: ${game.getPlayer(action.player)!!.name} died (${reason})"
+                        }
                     }
                 }
 

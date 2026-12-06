@@ -3,6 +3,7 @@ package com.fantamomo.mc.amongus.player.bot
 import com.destroystokyo.paper.profile.CraftPlayerProfile
 import com.destroystokyo.paper.profile.PlayerProfile
 import com.destroystokyo.paper.profile.ProfileProperty
+import com.fantamomo.mc.amongus.util.internal.NMS
 import com.mojang.authlib.GameProfile
 import io.papermc.paper.datacomponent.item.ResolvableProfile
 import org.bukkit.Bukkit
@@ -25,14 +26,17 @@ data class BotName private constructor(val name: String, val textureBase64: Stri
 
     val resolvableProfile = ResolvableProfile.resolvableProfile(profile)
 
+    @NMS
     val gameProfile = craftPlayerProfileField.get(profile) as GameProfile
 
     @Suppress("unused")
     companion object {
+        @NMS
         private val craftPlayerProfileField = CraftPlayerProfile::class.java.getDeclaredField("profile").apply {
             isAccessible = true
         }
 
+        @Suppress("ObjectPropertyName")
         internal val _all: MutableList<BotName> = mutableListOf()
         val all: List<BotName>
             get() = _all.toList()

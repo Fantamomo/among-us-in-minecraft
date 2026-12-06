@@ -11,10 +11,8 @@ import com.fantamomo.mc.amongus.player.HumanAmongUsPlayer
 import com.fantamomo.mc.amongus.player.PlayerManager
 import com.fantamomo.mc.amongus.player.humanOrNull
 import com.fantamomo.mc.amongus.player.isBot
-import com.fantamomo.mc.amongus.util.ComponentWrapConfig
-import com.fantamomo.mc.amongus.util.safeCreateDirectories
-import com.fantamomo.mc.amongus.util.ticks
-import com.fantamomo.mc.amongus.util.wrapComponent
+import com.fantamomo.mc.amongus.util.*
+import com.fantamomo.mc.amongus.util.log.elements.AdvancementActionElements
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.*
 import net.kyori.adventure.text.Component
@@ -137,6 +135,10 @@ object AdvancementManager {
             sequence.supervisor.stop()
         }
     }
+
+    /** The sequence supervisors of [player] in [game], only for debugging. */
+    internal fun sequenceSupervisors(game: Game, player: HumanAmongUsPlayer): List<SequenceSupervisor> =
+        supervisorsByGame[game].orEmpty().filter { it.player.uuid == player.uuid }.map { it.supervisor }
 
     fun gameEnd(game: Game) {
         activeListenersByGame.remove(game)?.forEach(::stopListener)
@@ -283,6 +285,10 @@ object AdvancementManager {
                 auPlayer.humanOrNull?.player?.sendMessage(createAdvancementMessageSelf(definition))
                     ?: Bukkit.getPlayer(advancement.player)?.sendMessage(createAdvancementMessageSelf(definition))
             }
+
+            // add the advancement to the game's action log
+            // we ignore hasGameAdvantage, because nobody sees the action until the game finished
+            game.actionLog.add(AdvancementActionElements.Awarded(advancement.player, definition.id))
         } else {
             auPlayer?.humanOrNull?.player?.sendMessage(createAdvancementMessageSelf(definition))
                 ?: Bukkit.getPlayer(advancement.player)?.sendMessage(createAdvancementMessageSelf(definition))
@@ -356,11 +362,11 @@ object AdvancementManager {
      * The attempts of one sequenced advancement for one player during one game.
      */
     private class PlayerSequence(
-        val game: Game,
+        override val game: Game,
         override val player: HumanAmongUsPlayer,
         val advancement: SequencedAdvancement,
         val assigned: SequencedAdvancement.AssignedSequencedAdvancement,
-    ) : SequenceHost, SequenceSupervisor.Listener {
+    ) : SequenceHost, SequenceSupervisor.Listener, HasGame {
 
         val supervisor = SequenceSupervisor(advancement.runner, this, this)
 

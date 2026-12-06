@@ -6,6 +6,7 @@ import com.fantamomo.mc.amongus.ability.builder.*
 import com.fantamomo.mc.amongus.player.AmongUsPlayer
 import com.fantamomo.mc.amongus.player.bot.goals.KillNearestPlayerGoal
 import com.fantamomo.mc.amongus.settings.SettingsKey
+import com.fantamomo.mc.amongus.util.internal.NMS
 import net.kyori.adventure.text.Component
 import org.bukkit.inventory.ItemType
 
@@ -42,6 +43,7 @@ object KillAbility :
 
                 requiresNotInVent()
 
+                @NMS
                 registerGoals { gs, zombie, item ->
                     gs.addGoal(5, KillNearestPlayerGoal(zombie, this@AssignedKillAbility, item))
                 }

@@ -6,6 +6,7 @@ import com.fantamomo.mc.amongus.area.GameAreaManager
 import com.fantamomo.mc.amongus.command.AmongUsCommands
 import com.fantamomo.mc.amongus.command.Permissions
 import com.fantamomo.mc.amongus.data.AmongUsConfig
+import com.fantamomo.mc.amongus.data.AmongUsDebug
 import com.fantamomo.mc.amongus.data.AmongUsDebug.DebugValues
 import com.fantamomo.mc.amongus.data.AmongUsSecrets
 import com.fantamomo.mc.amongus.game.GameManager
@@ -70,6 +71,7 @@ object AmongUs : JavaPlugin() {
                     warn("If you are a server admin, please switch to a official build.")
                     warn("We do not provide support for unattached builds.")
                 }
+
                 false -> {}
                 else -> {
                     error("The unattached state could not be determined.")
@@ -102,6 +104,9 @@ object AmongUs : JavaPlugin() {
             info("These features may impact performance and must not be used in production.")
             info("They may also expose information that should remain hidden in fair-play environments.")
         }
+
+        AmongUsDebug.mayPrintDebugValues()
+
         LogFilter.init()
         GameAreaManager.loadAreas()
         Listeners.registerAll()
@@ -110,6 +115,15 @@ object AmongUs : JavaPlugin() {
         AmongUsSecrets.init()
         if (!DebugValues.DISABLE_DELETING_GAME_WORLDS_ON_STARTUP.isEnabled()) {
             GameManager.removeAmongUsWorlds()
+        }
+
+        val recommendedDisabledValues = DebugValues.entries.filter { it.recommendToDisable && it.isEnabled() }
+        if (recommendedDisabledValues.isNotEmpty()) {
+            slF4JLogger.warn("You have the following debug values enabled: ${recommendedDisabledValues.joinToString(", ") { it.name }}")
+            slF4JLogger.warn("It is recommended to disable these values because they might")
+            slF4JLogger.warn("  expose information that should remain hidden in fair-play environments")
+            slF4JLogger.warn("  impact performance")
+            slF4JLogger.warn("  impact server stability and storage")
         }
 
         initClasses()
@@ -150,11 +164,15 @@ object AmongUs : JavaPlugin() {
         val thread = Thread.currentThread()
         val oldClassLoader = thread.contextClassLoader
 
+        val pluginClassloader = this.javaClass.classLoader
         try {
-            thread.contextClassLoader = this.javaClass.classLoader
+            thread.contextClassLoader = pluginClassloader
 
             AiService
         } finally {
+            if (thread.contextClassLoader !== pluginClassloader) {
+                slF4JLogger.warn("AiService changed context class loader of ${thread.name} (${thread.threadId()}), please check implementation")
+            }
             thread.contextClassLoader = oldClassLoader
         }
     }

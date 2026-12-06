@@ -2,6 +2,7 @@ package com.fantamomo.mc.amongus.util.coroutines
 
 import ca.spottedleaf.moonrise.common.util.TickThread
 import com.fantamomo.mc.amongus.AmongUs
+import com.fantamomo.mc.amongus.util.internal.NMS
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Runnable
@@ -15,6 +16,7 @@ private object MainServerThreadDispatcher : CoroutineDispatcher() {
         AmongUs.server.scheduler.runTaskLater(AmongUs, block, 0L)
     }
 
+    @NMS
     override fun isDispatchNeeded(context: CoroutineContext): Boolean = !TickThread.isTickThread()
 
     override fun toString() = "MainServerThreadDispatcher"

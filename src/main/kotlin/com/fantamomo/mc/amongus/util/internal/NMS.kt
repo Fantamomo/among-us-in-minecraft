@@ -13,6 +13,12 @@ package com.fantamomo.mc.amongus.util.internal
  * @author Fantamomo
  * @since 1.0-SNAPSHOT
  */
-@Target(AnnotationTarget.FUNCTION, AnnotationTarget.PROPERTY, AnnotationTarget.CLASS)
+@Target(
+    AnnotationTarget.FUNCTION,
+    AnnotationTarget.PROPERTY,
+    AnnotationTarget.CLASS,
+    AnnotationTarget.EXPRESSION,
+    AnnotationTarget.LOCAL_VARIABLE
+)
 @Retention(AnnotationRetention.SOURCE)
 annotation class NMS

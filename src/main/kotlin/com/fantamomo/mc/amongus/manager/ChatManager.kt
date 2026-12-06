@@ -11,12 +11,13 @@ import com.fantamomo.mc.amongus.languages.component
 import com.fantamomo.mc.amongus.player.AmongUsPlayer
 import com.fantamomo.mc.amongus.player.isAlive
 import com.fantamomo.mc.amongus.settings.SettingsKey
+import com.fantamomo.mc.amongus.util.HasGame
 import com.fantamomo.mc.amongus.util.log.elements.PlayerActionElements
 import io.papermc.paper.event.player.ChatEvent
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 
-class ChatManager(val game: Game) {
+class ChatManager(override val game: Game) : HasGame {
     internal val chatHistory: MutableList<Pair<AmongUsPlayer, String>> = mutableListOf()
     private var disableRestriction = false
 

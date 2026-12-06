@@ -2,6 +2,7 @@ package com.fantamomo.mc.amongus.ai
 
 import ai.koog.agents.core.agent.AIAgent
 import ai.koog.prompt.dsl.prompt
+import ai.koog.prompt.executor.clients.LLMClient
 import ai.koog.prompt.executor.llms.MultiLLMPromptExecutor
 import ai.koog.prompt.llm.LLMCapability
 import ai.koog.prompt.llm.LLModel
@@ -70,7 +71,7 @@ internal object AiService {
     }
 
     private var client = if (isEnabled()) run {
-        provider!!.createClient(AmongUsSecrets.AI_PROVIDER_KEY)
+        provider?.create()
     } else null
 
     private var agent = if (isEnabled()) run {
@@ -95,7 +96,7 @@ internal object AiService {
 
             modelErrors.store(0)
 
-            client = provider!!.createClient(AmongUsSecrets.AI_PROVIDER_KEY)
+            client = provider?.create()
             agent = AIAgent(
                 promptExecutor = MultiLLMPromptExecutor(client!!),
                 llmModel = model!!
@@ -105,6 +106,13 @@ internal object AiService {
             logger.warn("Prev: ${prevModel.id}, new: ${model!!.id}, index: $modelIndex")
             logger.warn("Please check you AI credits and model availability")
         }
+    }
+
+    private fun AiProvider.create(): LLMClient {
+        return createClient(
+            key = AmongUsSecrets.AI_PROVIDER_KEY,
+            baseUrl = AmongUsConfig.AI.Provider.baseUrl.takeIf { it.isNotBlank() }
+        )
     }
 
     private fun setLevel(logger: String, level: Level) {

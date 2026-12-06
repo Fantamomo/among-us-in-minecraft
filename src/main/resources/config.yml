@@ -94,12 +94,15 @@ action-log-upload:
 ai:
   enabled: false
   provider:
-    # Currently only OpenRouter is supported
+    # Currently only OpenRouter amd OpenAI is supported
     type: openrouter
     base-url:
     chat-completions-path:
     model-path:
     embeddings-path:
+    responses-api-path:
+    moderations-path:
+    models-path:
   # You can specify more than one model here, separated by ";", e.g. "google/gemini-2.5-flash;google/gemini-2.5-pro"
   # The first model is used as the default model.
   # If the model fails, the next model is used, and so on.
@@ -225,6 +228,14 @@ voice-chat:
   # If false, no groups are created and players stay in their current groups.
   # But we still only allow voice chat in the restrictions as defined above
   create-groups: true
+
+  # Should we remove the player from their previous voice chat group when the join a game.
+  # This is only relevant if 'create-groups' is false.
+  # When false (and 'create-groups' is false and the player is in a group), they will stay in their previous group.
+  # This does not allow them to communicate with other players in the same group.
+  # When true (and 'create-groups' is false), they will be removed from their previous group when they join a game
+  # and later added back to their previous group, as long as it still exists.
+  remove-prev-group: true
 
 # Should we animate the scoreboard?
 animate-scoreboard: true

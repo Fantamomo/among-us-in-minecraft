@@ -11,7 +11,7 @@ import org.bukkit.inventory.ItemType
 @OptIn(ExperimentalAdvancementApi::class)
 object OutOfBodyAdvancement : SequencedAdvancement("out_of_body") {
     @Suppress("UnstableApiUsage")
-    override val icon: ItemType = ItemType.PHANTOM_MEMBRANE
+    override val icon: ItemType get() = ItemType.PHANTOM_MEMBRANE
 
     override fun applicableTo(player: HumanAmongUsPlayer) = player.role.definition == PhantomRole
 

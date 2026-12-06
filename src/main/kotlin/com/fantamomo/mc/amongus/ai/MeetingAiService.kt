@@ -12,13 +12,13 @@ import com.fantamomo.mc.amongus.player.isAlive
 import com.fantamomo.mc.amongus.player.isHuman
 import com.fantamomo.mc.amongus.role.RoleDescriptionPromptProvider
 import com.fantamomo.mc.amongus.role.crewmates.MayorRole
+import com.fantamomo.mc.amongus.util.HasGame
 import com.fantamomo.mc.amongus.util.coroutines.toLineFlow
 import com.fantamomo.mc.amongus.util.sendComponent
 import com.fantamomo.mc.amongus.util.toSmartString
 import io.ktor.util.collections.*
 import kotlinx.coroutines.*
 import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import org.slf4j.LoggerFactory
 import kotlin.math.exp
 import kotlin.random.Random
@@ -27,7 +27,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.DurationUnit
 import kotlin.time.Instant
 
-class MeetingAiService(val game: Game) {
+class MeetingAiService(override val game: Game) : HasGame {
     private val logger = LoggerFactory.getLogger("MeetingAiService")
     private val botAnswerChance: MutableMap<BotAmongUsPlayer, AnswerChance> = ConcurrentMap()
 
@@ -292,7 +292,7 @@ class MeetingAiService(val game: Game) {
         return AiPrompts.roleDescriptions[role.definition]?.raw ?: AiPrompts.teams[team]?.raw ?: ""
     }
 
-    private suspend fun executeCommand(bot: BotAmongUsPlayer, command: String, meeting: MeetingManager.Meeting) {
+    private fun executeCommand(bot: BotAmongUsPlayer, command: String, meeting: MeetingManager.Meeting) {
         if (AmongUsDebug.DebugValues.LOG_AI_RESPONSE.isEnabled()) {
             logger.info("Meeting: Bot ${bot.name}: $command")
         }

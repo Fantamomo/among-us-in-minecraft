@@ -14,6 +14,7 @@ import com.fantamomo.mc.amongus.ai.MeetingAiService
 import com.fantamomo.mc.amongus.area.GameArea
 import com.fantamomo.mc.amongus.data.AmongUsConfig
 import com.fantamomo.mc.amongus.data.AmongUsDebug
+import com.fantamomo.mc.amongus.data.classes.DisconnectBehavior
 import com.fantamomo.mc.amongus.integration.voicechat.AmongUsVoiceChatPlugin
 import com.fantamomo.mc.amongus.integration.voicechat.VoiceChatProximityChecker
 import com.fantamomo.mc.amongus.languages.component
@@ -76,17 +77,18 @@ class Game(
     area: GameArea,
     val world: World,
     val maxPlayers: Int = DEFAULT_MAX_PLAYERS
-) {
+) : HasGame {
     val area: GameArea
 
     val uuid: Uuid = Uuid.random()
     val code: String = createRandomCode()
+
     // see the second init block to figure out why 13
     val name: String = GameNameGenerator.generate(GameManager.getGames().map { it.name }, maxLength = 13)
 
     val logger = ComponentLogger.logger("Among Us: $code")
 
-    val navGraph: NavGraph
+    override val game: Game get() = this
 
     // first init block
     init {
@@ -108,7 +110,8 @@ class Game(
                 "in_development" to AmongUsConstants.IN_DEVELOPMENT,
                 "git_hash" to AmongUsConstants.GIT_HASH,
                 "jar_type" to AmongUsConstants.JAR_TYPE.name.lowercase(),
-                "unattached" to AmongUsConstants.UNATTACHED
+                "unattached" to AmongUsConstants.UNATTACHED,
+                "voice_chat_available" to (AmongUsConstants.VOICE_CHAT_AVAILABLE && AmongUsVoiceChatPlugin.isInitialized())
             )
         )
     ).apply { ActionLogManager.register("game", this) }
@@ -175,7 +178,7 @@ class Game(
 
     /**
      * Players whose voice chat disconnected during a running game while
-     * [AmongUsConfig.VoiceChat.inGameDisconnectBehavior] is [AmongUsConfig.VoiceChat.DisconnectBehavior.CONTINUE].
+     * [AmongUsConfig.VoiceChat.inGameDisconnectBehavior] is [DisconnectBehavior.CONTINUE].
      * They are ignored by the fallback check until they reconnect or leave.
      */
     private val voiceChatToleratedPlayers: MutableSet<UUID> = mutableSetOf()
@@ -185,6 +188,9 @@ class Game(
      */
     var voiceChatDisableReason: VoiceChatDisableReason? = computeVoiceChatDisableReason(null)
         private set
+
+    var voiceChatUsedAtLeastOnce: Boolean = false
+        internal set
 
     val voiceChatEnabled: Boolean
         get() = voiceChatDisableReason == null
@@ -202,10 +208,11 @@ class Game(
     var voiceChatGroupChanges: Boolean = false
         private set
 
+    val navGraph: NavGraph = NavGraphBuilder(this).build()
+
     // second init block
     init {
-        navGraph = NavGraphBuilder(this).build()
-        if (voiceChatEnabled) {
+        if (voiceChatEnabled && AmongUsConfig.VoiceChat.createGroups) {
             voiceChatGroup = AmongUsVoiceChatPlugin.getVoiceChatApi()
                 .groupBuilder()
                 // set to this game uuid
@@ -250,11 +257,13 @@ class Game(
         if (AmongUsConstants.VOICE_CHAT_AVAILABLE &&
             AmongUsVoiceChatPlugin.isInitialized()
         ) {
-            try {
-                voiceChatGroupChanges = true
-                newPlayer.voiceChatConnection?.group = voiceChatGroup
-            } finally {
-                voiceChatGroupChanges = false
+            if (voiceChatGroup != null || AmongUsConfig.VoiceChat.removePrevGroup) {
+                try {
+                    voiceChatGroupChanges = true
+                    newPlayer.voiceChatConnection?.group = voiceChatGroup
+                } finally {
+                    voiceChatGroupChanges = false
+                }
             }
             if (AmongUsConfig.VoiceChat.useVoiceChatCategories) {
                 AmongUsVoiceChatPlugin.sendCategoriesToPlayer(newPlayer)
@@ -288,6 +297,7 @@ class Game(
         return true
     }
 
+    @NMS
     fun removeBot(botName: BotName) {
         if (phase != GamePhase.LOBBY && phase != GamePhase.STARTING) return
         val player = players.find { it.isBot && it.botName == botName }?.botOrNull ?: return
@@ -481,6 +491,7 @@ class Game(
 
         sabotageManager.onDisconnect(player)
 
+        @NMS
         if (phase.onDisconnectRemove) {
             val packet = ClientboundPlayerInfoRemovePacket(listOf(player.uuid))
             for (online in Bukkit.getOnlinePlayers()) {
@@ -739,6 +750,7 @@ class Game(
 
         val toRemove = playerList.filter { it.isBot || it.player?.isOnline != true }.map { it.uuid }
 
+        @NMS
         if (toRemove.isNotEmpty()) {
             val packet = ClientboundPlayerInfoRemovePacket(toRemove)
             for (online in Bukkit.getOnlinePlayers()) {
@@ -805,6 +817,7 @@ class Game(
             } finally {
                 voiceChatGroupChanges = false
             }
+            actionLog.customData["voice_chat_used"] = voiceChatUsedAtLeastOnce
         }
 
         if (AmongUsConfig.AI.generateGameSummary && AiService.isEnabled()) {
@@ -836,6 +849,10 @@ class Game(
                 if (data != null) {
                     val [uploadPath, ttl] = data
                     if (uploadPath.host == "localhost") {
+                        // if the server runs in the same machine, we can not send other players a localhost address
+                        // so we go through all players and use the virtual host address which tells us
+                        // how the player connected to this server, we use this address to send the url to the player
+                        // which will (hopefully) resolve to this machine and the open port
                         val uri = uploadPath.toURI()
                         for (target in targets) {
                             val url = URI(
@@ -1003,7 +1020,7 @@ class Game(
         }
 
         val inLobby = phase == GamePhase.LOBBY || phase == GamePhase.STARTING
-        if (!inLobby && AmongUsConfig.VoiceChat.inGameDisconnectBehavior == AmongUsConfig.VoiceChat.DisconnectBehavior.CONTINUE) {
+        if (!inLobby && AmongUsConfig.VoiceChat.inGameDisconnectBehavior == DisconnectBehavior.CONTINUE) {
             val added = voiceChatToleratedPlayers.add(player.uuid)
             if (added && voiceChatEnabled) {
                 logger.info("Voice chat of ${player.name} disconnected, continuing voice chat for the other players")

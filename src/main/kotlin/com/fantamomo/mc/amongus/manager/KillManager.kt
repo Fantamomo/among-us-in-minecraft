@@ -5,6 +5,8 @@ import com.fantamomo.mc.amongus.AmongUs
 import com.fantamomo.mc.amongus.events.player.PlayerKillEvent
 import com.fantamomo.mc.amongus.game.Game
 import com.fantamomo.mc.amongus.languages.component
+import com.fantamomo.mc.amongus.manager.ItemManager.mark
+import com.fantamomo.mc.amongus.manager.ItemManager.markWithGame
 import com.fantamomo.mc.amongus.player.*
 import com.fantamomo.mc.amongus.player.info.DeadReason
 import com.fantamomo.mc.amongus.role.Team
@@ -12,6 +14,7 @@ import com.fantamomo.mc.amongus.role.crewmates.TheDamnedRole
 import com.fantamomo.mc.amongus.role.imposters.WitchRole
 import com.fantamomo.mc.amongus.role.neutral.CannibalRole.AssignedCannibalRole
 import com.fantamomo.mc.amongus.settings.SettingsKey
+import com.fantamomo.mc.amongus.util.HasGame
 import com.fantamomo.mc.amongus.util.log.elements.CustomAbilityActionElements
 import com.fantamomo.mc.amongus.util.log.elements.PlayerActionElements
 import io.papermc.paper.datacomponent.item.ResolvableProfile
@@ -26,7 +29,7 @@ import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
 import kotlin.time.Clock
 
-class KillManager(val game: Game) {
+class KillManager(override val game: Game) : HasGame {
     internal val corpses: MutableList<Corpse> = mutableListOf()
 
     fun showCorpse(owner: AmongUsPlayer, location: Location) {
@@ -36,7 +39,8 @@ class KillManager(val game: Game) {
             it.isImmovable = true
             it.isInvulnerable = true
             it.persistentDataContainer.set(CORPSE_KEY, PersistentDataType.BYTE, 1)
-            it.equipment.setHelmet(owner.color.toItemStack(owner.armorTrim))
+            @Suppress("UsePropertyAccessSyntax")
+            it.equipment.setHelmet(owner.color.toItemStack(owner.armorTrim).markWithGame())
             EntityManager.addEntityToRemoveOnEnd(game, it)
         }
         val corpse = Corpse(mannequin, owner)

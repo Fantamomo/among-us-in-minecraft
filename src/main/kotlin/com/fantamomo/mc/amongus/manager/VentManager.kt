@@ -10,9 +10,12 @@ import com.fantamomo.mc.amongus.manager.waypoint.FixedWaypointPosProvider
 import com.fantamomo.mc.amongus.manager.waypoint.WaypointManager
 import com.fantamomo.mc.amongus.player.*
 import com.fantamomo.mc.amongus.settings.SettingsKey
+import com.fantamomo.mc.amongus.util.HasGame
 import com.fantamomo.mc.amongus.util.TickContext
 import com.fantamomo.mc.amongus.util.getClosestLocationOnLine
 import com.fantamomo.mc.amongus.util.internal.EntityIdManager
+import com.fantamomo.mc.amongus.util.internal.NMS
+import com.fantamomo.mc.amongus.util.log.ActionLogLocationObject.Companion.toActionLogLocationObject
 import com.fantamomo.mc.amongus.util.log.elements.VentActionElement
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
@@ -28,7 +31,7 @@ import kotlin.math.roundToInt
 import kotlin.uuid.Uuid
 
 
-class VentManager(val game: Game) {
+class VentManager(override val game: Game) : HasGame {
     val vents: MutableList<Vent> =
         game.area.vents.flatMapTo(mutableListOf()) { group -> group.vents.map { Vent(group.id, it, false) } }
     val ventsById: MutableMap<Uuid, Vent> = vents.associateByTo(mutableMapOf()) { it.uuid }
@@ -71,8 +74,8 @@ class VentManager(val game: Game) {
                 val switch = VentActionElement.Switch(
                     this.player.uuid,
                     field.groupId,
-                    field.normalizedLocation.run { Triple(blockX, blockY, blockZ) },
-                    value.normalizedLocation.run { Triple(blockX, blockY, blockZ) }
+                    field.normalizedLocation.toActionLogLocationObject(),
+                    value.normalizedLocation.toActionLogLocationObject()
                 )
                 game.actionLog.add(switch)
 
@@ -123,7 +126,8 @@ class VentManager(val game: Game) {
                 VentActionElement.Enter(
                     this.player.uuid,
                     vent.groupId,
-                    vent.normalizedLocation.run { Triple(blockX, blockY, blockZ) })
+                    vent.normalizedLocation.toActionLogLocationObject()
+                )
             )
 
             game.eventManager.call(VentEnterEvent(this.player, this.vent))
@@ -175,7 +179,7 @@ class VentManager(val game: Game) {
                 VentActionElement.Exit(
                     this.player.uuid,
                     vent.groupId,
-                    vent.normalizedLocation.run { Triple(blockX, blockY, blockZ) }
+                    vent.normalizedLocation.toActionLogLocationObject()
                 )
             )
 
@@ -195,6 +199,7 @@ class VentManager(val game: Game) {
 
     inner class VentGroup internal constructor(val groupId: Int, val vents: MutableList<Vent>)
 
+    @NMS
     inner class Vent internal constructor(val groupId: Int, val location: Location, val minerCreated: Boolean = false) {
         val uuid = Uuid.random()
         val group: VentGroup by lazy { ventGroup(groupId) }
@@ -390,7 +395,7 @@ class VentManager(val game: Game) {
                 VentActionElement.StartCreating(
                     player.uuid,
                     player.uuid.mostSignificantBits.toInt(),
-                    player.location.run { Triple(blockX, blockY, blockZ) })
+                    player.location.toActionLogLocationObject())
             )
         }
 
@@ -401,7 +406,7 @@ class VentManager(val game: Game) {
                     VentActionElement.FailedCreating(
                         player.uuid,
                         player.uuid.mostSignificantBits.toInt(),
-                        player.location.run { Triple(blockX, blockY, blockZ) })
+                        player.location.toActionLogLocationObject())
                 )
                 called = true
                 onStop(false)
@@ -438,7 +443,7 @@ class VentManager(val game: Game) {
                 VentActionElement.FinishCreating(
                     player.uuid,
                     player.uuid.mostSignificantBits.toInt(),
-                    player.location.run { Triple(blockX, blockY, blockZ) })
+                    player.location.toActionLogLocationObject())
             )
             onStop(true)
             stop()

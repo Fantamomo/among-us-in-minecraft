@@ -13,6 +13,7 @@ import com.fantamomo.mc.amongus.player.isBot
 import com.fantamomo.mc.amongus.role.Team
 import com.fantamomo.mc.amongus.settings.SettingsKey
 import com.fantamomo.mc.amongus.util.Cooldown
+import com.fantamomo.mc.amongus.util.HasGame
 import com.fantamomo.mc.amongus.util.TickContext
 import com.fantamomo.mc.amongus.util.internal.NMS
 import com.fantamomo.mc.amongus.util.log.elements.SabotageActionElements
@@ -26,7 +27,7 @@ import org.bukkit.craftbukkit.entity.CraftPlayer
 import org.bukkit.entity.Player
 import kotlin.time.Duration.Companion.seconds
 
-class SabotageManager(private val game: Game) {
+class SabotageManager(override val game: Game) : HasGame {
 
     private val cooldownBetweenSabotages =
         game.settings[SettingsKey.UTILS.SABOTAGE_CRISIS_COOLDOWN].seconds
@@ -46,6 +47,7 @@ class SabotageManager(private val game: Game) {
     val supportedSabotages: Map<SabotageType<*, *>, Sabotage<*, *>> =
         SabotageType.types.mapNotNull { it.create(game) }.associateBy { it.sabotageType }
 
+    @NMS
     private val fakeWordBorder = WorldBorder().apply {
         warningTime = 2
         warningBlocks = 300000000
