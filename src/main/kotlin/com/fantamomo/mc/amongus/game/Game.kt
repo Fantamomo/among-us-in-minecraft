@@ -110,7 +110,8 @@ class Game(
                 "in_development" to AmongUsConstants.IN_DEVELOPMENT,
                 "git_hash" to AmongUsConstants.GIT_HASH,
                 "jar_type" to AmongUsConstants.JAR_TYPE.name.lowercase(),
-                "unattached" to AmongUsConstants.UNATTACHED
+                "unattached" to AmongUsConstants.UNATTACHED,
+                "voice_chat_available" to (AmongUsConstants.VOICE_CHAT_AVAILABLE && AmongUsVoiceChatPlugin.isInitialized())
             )
         )
     ).apply { ActionLogManager.register("game", this) }
@@ -187,6 +188,9 @@ class Game(
      */
     var voiceChatDisableReason: VoiceChatDisableReason? = computeVoiceChatDisableReason(null)
         private set
+
+    var voiceChatUsedAtLeastOnce: Boolean = false
+        internal set
 
     val voiceChatEnabled: Boolean
         get() = voiceChatDisableReason == null
@@ -813,6 +817,7 @@ class Game(
             } finally {
                 voiceChatGroupChanges = false
             }
+            actionLog.customData["voice_chat_used"] = voiceChatUsedAtLeastOnce
         }
 
         if (AmongUsConfig.AI.generateGameSummary && AiService.isEnabled()) {
