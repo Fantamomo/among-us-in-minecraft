@@ -5,6 +5,7 @@ import com.fantamomo.mc.amongus.role.Team
 import com.fantamomo.mc.amongus.settings.Settings
 import com.fantamomo.mc.amongus.settings.SettingsKey
 import com.fantamomo.mc.amongus.util.log.IdActionElement
+import com.fantamomo.mc.amongus.util.log.put
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -46,8 +47,8 @@ object GameActionElements {
 
     class HostChange(val old: UUID?, val new: UUID?) : IdActionElement("host_change") {
         override fun toJson(): JsonElement = buildJsonObject {
-            put("old", old?.toString())
-            put("new", new?.toString())
+            put("old", old)
+            put("new", new)
         }
     }
 

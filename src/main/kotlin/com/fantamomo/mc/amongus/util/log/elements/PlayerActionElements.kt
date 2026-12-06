@@ -3,6 +3,7 @@ package com.fantamomo.mc.amongus.util.log.elements
 import com.fantamomo.mc.amongus.player.AmongUsPlayerType
 import com.fantamomo.mc.amongus.player.info.DeadReason
 import com.fantamomo.mc.amongus.util.log.IdActionElement
+import com.fantamomo.mc.amongus.util.log.put
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -16,38 +17,38 @@ object PlayerActionElements {
 
     class PlayerJoin(val player: UUID, val type: AmongUsPlayerType) : IdActionElement("player_join") {
         override fun toJson(): JsonElement = buildJsonObject {
-            put("player", player.toString())
+            put("player", player)
             put("type", type.name.lowercase())
         }
     }
 
     class PlayerDisconnect(val player: UUID) : IdActionElement("player_disconnect") {
         override fun toJson(): JsonElement = buildJsonObject {
-            put("player", player.toString())
+            put("player", player)
         }
     }
 
     class PlayerRejoin(val player: UUID) : IdActionElement("player_rejoin") {
         override fun toJson(): JsonElement = buildJsonObject {
-            put("player", player.toString())
+            put("player", player)
         }
     }
 
     class PlayerRemove(val player: UUID) : IdActionElement("player_remove") {
         override fun toJson(): JsonElement = buildJsonObject {
-            put("player", player.toString())
+            put("player", player)
         }
     }
 
     class PlayerLeave(val player: UUID) : IdActionElement("player_leave") {
         override fun toJson(): JsonElement = buildJsonObject {
-            put("player", player.toString())
+            put("player", player)
         }
     }
 
     class PlayerDeath(val player: UUID, val reason: DeadReason) : IdActionElement("player_death") {
         override fun toJson(): JsonElement = buildJsonObject {
-            put("player", player.toString())
+            put("player", player)
             when (reason) {
                 !is DeadReason.Murdered if reason !is DeadReason.Poisoned -> {
                     val name = when (reason) {
@@ -63,14 +64,14 @@ object PlayerActionElements {
                 is DeadReason.Murdered -> {
                     putJsonObject("reason") {
                         put("type", "murdered")
-                        put("killer", reason.murderer.uuid.toString())
+                        put("killer", reason.murderer.uuid)
                     }
                 }
 
                 is DeadReason.Poisoned -> {
                     putJsonObject("reason") {
                         put("type", "poisoned")
-                        put("killer", reason.witch.uuid.toString())
+                        put("killer", reason.witch.uuid)
                     }
                 }
 
@@ -84,7 +85,7 @@ object PlayerActionElements {
 
     class PlayerChat(val player: UUID, val type: String, val message: String) : IdActionElement("player_chat") {
         override fun toJson(): JsonElement = buildJsonObject {
-            put("player", player.toString())
+            put("player", player)
             put("type", type)
             put("message", message)
         }
@@ -92,7 +93,7 @@ object PlayerActionElements {
 
     class PlayerChatFailed(val player: UUID, val message: String) : IdActionElement("player_chat_failed") {
         override fun toJson(): JsonElement = buildJsonObject {
-            put("player", player.toString())
+            put("player", player)
             put("message", message)
         }
     }

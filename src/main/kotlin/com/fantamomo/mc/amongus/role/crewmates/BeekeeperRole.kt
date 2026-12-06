@@ -13,6 +13,7 @@ import com.fantamomo.mc.amongus.role.Team
 import com.fantamomo.mc.amongus.role.imposters.WitchRole
 import com.fantamomo.mc.amongus.settings.SettingsKey
 import com.fantamomo.mc.amongus.util.TickContext
+import com.fantamomo.mc.amongus.util.log.ActionLogLocationObject.Companion.toActionLogLocationObject
 import com.fantamomo.mc.amongus.util.log.elements.BeekeeperActionElement
 import org.bukkit.Location
 import org.bukkit.Material
@@ -103,7 +104,7 @@ object BeekeeperRole : Role<BeekeeperRole, BeekeeperRole.AssignedBeekeeperRole> 
                 player.game.actionLog.add(
                     BeekeeperActionElement.BeeAttack(
                         target = target.uuid,
-                        hivePosition = beehive.let { Triple(it.blockX, it.blockY, it.blockZ) },
+                        hivePosition = beehive.toActionLogLocationObject(),
                         hiveOwner = player.uuid
                     )
                 )
@@ -173,9 +174,9 @@ object BeekeeperRole : Role<BeekeeperRole, BeekeeperRole.AssignedBeekeeperRole> 
                 if (target != null) {
                     // well, when finishAttack is called, target should be none null, but just in case
                     player.game.actionLog.add(
-                        BeekeeperActionElement.BeeAttack(
+                        BeekeeperActionElement.BeeAttackEnd(
                             target = target.uuid,
-                            hivePosition = beehive.let { Triple(it.blockX, it.blockY, it.blockZ) },
+                            hivePosition = beehive.toActionLogLocationObject(),
                             hiveOwner = player.uuid
                         )
                     )

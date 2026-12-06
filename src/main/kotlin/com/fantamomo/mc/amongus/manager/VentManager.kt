@@ -15,6 +15,7 @@ import com.fantamomo.mc.amongus.util.TickContext
 import com.fantamomo.mc.amongus.util.getClosestLocationOnLine
 import com.fantamomo.mc.amongus.util.internal.EntityIdManager
 import com.fantamomo.mc.amongus.util.internal.NMS
+import com.fantamomo.mc.amongus.util.log.ActionLogLocationObject.Companion.toActionLogLocationObject
 import com.fantamomo.mc.amongus.util.log.elements.VentActionElement
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
@@ -73,8 +74,8 @@ class VentManager(override val game: Game) : HasGame {
                 val switch = VentActionElement.Switch(
                     this.player.uuid,
                     field.groupId,
-                    field.normalizedLocation.run { Triple(blockX, blockY, blockZ) },
-                    value.normalizedLocation.run { Triple(blockX, blockY, blockZ) }
+                    field.normalizedLocation.toActionLogLocationObject(),
+                    value.normalizedLocation.toActionLogLocationObject()
                 )
                 game.actionLog.add(switch)
 
@@ -125,7 +126,8 @@ class VentManager(override val game: Game) : HasGame {
                 VentActionElement.Enter(
                     this.player.uuid,
                     vent.groupId,
-                    vent.normalizedLocation.run { Triple(blockX, blockY, blockZ) })
+                    vent.normalizedLocation.toActionLogLocationObject()
+                )
             )
 
             game.eventManager.call(VentEnterEvent(this.player, this.vent))
@@ -177,7 +179,7 @@ class VentManager(override val game: Game) : HasGame {
                 VentActionElement.Exit(
                     this.player.uuid,
                     vent.groupId,
-                    vent.normalizedLocation.run { Triple(blockX, blockY, blockZ) }
+                    vent.normalizedLocation.toActionLogLocationObject()
                 )
             )
 
@@ -393,7 +395,7 @@ class VentManager(override val game: Game) : HasGame {
                 VentActionElement.StartCreating(
                     player.uuid,
                     player.uuid.mostSignificantBits.toInt(),
-                    player.location.run { Triple(blockX, blockY, blockZ) })
+                    player.location.toActionLogLocationObject())
             )
         }
 
@@ -404,7 +406,7 @@ class VentManager(override val game: Game) : HasGame {
                     VentActionElement.FailedCreating(
                         player.uuid,
                         player.uuid.mostSignificantBits.toInt(),
-                        player.location.run { Triple(blockX, blockY, blockZ) })
+                        player.location.toActionLogLocationObject())
                 )
                 called = true
                 onStop(false)
@@ -441,7 +443,7 @@ class VentManager(override val game: Game) : HasGame {
                 VentActionElement.FinishCreating(
                     player.uuid,
                     player.uuid.mostSignificantBits.toInt(),
-                    player.location.run { Triple(blockX, blockY, blockZ) })
+                    player.location.toActionLogLocationObject())
             )
             onStop(true)
             stop()
