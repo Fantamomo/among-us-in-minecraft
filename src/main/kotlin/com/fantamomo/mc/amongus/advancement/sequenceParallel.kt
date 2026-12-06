@@ -2,6 +2,7 @@ package com.fantamomo.mc.amongus.advancement
 
 import com.fantamomo.mc.amongus.advancement.utils.step.StepDeclaration
 import com.fantamomo.mc.amongus.advancement.utils.step.StepInfo
+import com.fantamomo.mc.amongus.util.internal.Symbol
 
 /**
  * Handle of a branch of [AdvancementSequence.allOf] or [AdvancementSequence.race].
@@ -31,8 +32,9 @@ class Branch<T> internal constructor(
         this.value = value
     }
 
-    @Suppress("ClassName")
-    private data object NOT_COMPLETED
+    companion object {
+        private val NOT_COMPLETED = Symbol("NOT_COMPLETED")
+    }
 }
 
 /**
