@@ -13,6 +13,7 @@ import com.fantamomo.mc.amongus.role.Team
 import com.fantamomo.mc.amongus.role.imposters.WitchRole
 import com.fantamomo.mc.amongus.settings.SettingsKey
 import com.fantamomo.mc.amongus.util.TickContext
+import com.fantamomo.mc.amongus.util.log.elements.BeekeeperActionElement
 import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.block.BlockType
@@ -99,6 +100,14 @@ object BeekeeperRole : Role<BeekeeperRole, BeekeeperRole.AssignedBeekeeperRole> 
                     }
                 }
 
+                player.game.actionLog.add(
+                    BeekeeperActionElement.BeeAttack(
+                        target = target.uuid,
+                        hivePosition = beehive.let { Triple(it.blockX, it.blockY, it.blockZ) },
+                        hiveOwner = player.uuid
+                    )
+                )
+
                 if (bees.isEmpty()) finishAttack()
             }
 
@@ -159,10 +168,23 @@ object BeekeeperRole : Role<BeekeeperRole, BeekeeperRole.AssignedBeekeeperRole> 
 
                 bees.clear()
 
+                val target = target
+
+                if (target != null) {
+                    // well, when finishAttack is called, target should be none null, but just in case
+                    player.game.actionLog.add(
+                        BeekeeperActionElement.BeeAttack(
+                            target = target.uuid,
+                            hivePosition = beehive.let { Triple(it.blockX, it.blockY, it.blockZ) },
+                            hiveOwner = player.uuid
+                        )
+                    )
+                }
+
                 beehive.block.type = Material.AIR
                 fence.block.type = Material.AIR
 
-                target = null
+                this.target = null
                 chasingMurder = false
                 returning = false
 
@@ -215,6 +237,11 @@ object BeekeeperRole : Role<BeekeeperRole, BeekeeperRole.AssignedBeekeeperRole> 
             blockAbove.block.blockData = BlockType.BEE_NEST.createBlockData()
 
             val beehive = Beehive(location, blockAbove)
+            player.game.actionLog.add(
+                BeekeeperActionElement.PlaceBeehive(
+                    player.uuid,
+                    beehive.beehive.let { Triple(it.blockX, it.blockY, it.blockZ) })
+            )
             beehives.add(beehive)
 
             return true

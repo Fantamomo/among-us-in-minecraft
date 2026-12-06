@@ -1,10 +1,9 @@
 package com.fantamomo.mc.amongus.util.log.elements
 
 import com.fantamomo.mc.amongus.util.log.IdActionElement
-import kotlinx.serialization.json.JsonObjectBuilder
+import com.fantamomo.mc.amongus.util.log.putLocation
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import kotlinx.serialization.json.putJsonObject
 import java.util.*
 
 object VentActionElement {
@@ -54,14 +53,6 @@ object VentActionElement {
             put("player", player.toString())
             put("ventGroup", ventGroup)
             putLocation("location", location)
-        }
-    }
-
-    private fun JsonObjectBuilder.putLocation(id: String, location: Triple<Int, Int, Int>) {
-        putJsonObject(id) {
-            put("x", location.first)
-            put("y", location.second)
-            put("z", location.third)
         }
     }
 }
