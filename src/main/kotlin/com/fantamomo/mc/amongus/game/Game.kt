@@ -208,7 +208,7 @@ class Game(
 
     // second init block
     init {
-        if (voiceChatEnabled) {
+        if (voiceChatEnabled && AmongUsConfig.VoiceChat.createGroups) {
             voiceChatGroup = AmongUsVoiceChatPlugin.getVoiceChatApi()
                 .groupBuilder()
                 // set to this game uuid
@@ -253,11 +253,13 @@ class Game(
         if (AmongUsConstants.VOICE_CHAT_AVAILABLE &&
             AmongUsVoiceChatPlugin.isInitialized()
         ) {
-            try {
-                voiceChatGroupChanges = true
-                newPlayer.voiceChatConnection?.group = voiceChatGroup
-            } finally {
-                voiceChatGroupChanges = false
+            if (voiceChatGroup != null || AmongUsConfig.VoiceChat.removePrevGroup) {
+                try {
+                    voiceChatGroupChanges = true
+                    newPlayer.voiceChatConnection?.group = voiceChatGroup
+                } finally {
+                    voiceChatGroupChanges = false
+                }
             }
             if (AmongUsConfig.VoiceChat.useVoiceChatCategories) {
                 AmongUsVoiceChatPlugin.sendCategoriesToPlayer(newPlayer)

@@ -154,6 +154,9 @@ object AmongUsConfig : MainConfig() {
 
         val createGroups by boolean("create-groups")
             .default(true)
+
+        val removePrevGroup by boolean("remove-prev-group")
+            .default(true)
     }
 
     val animateScoreboard by boolean("animate-scoreboard")
