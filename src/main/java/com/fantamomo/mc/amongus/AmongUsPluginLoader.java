@@ -42,7 +42,10 @@ import java.util.jar.Manifest;
  * @author Fantamomo
  * @version 2.0
  */
-@SuppressWarnings("UnstableApiUsage")
+@SuppressWarnings(
+        {"UnstableApiUsage",
+                "unused"} // this class is directly initialized by the Paper PluginManager
+)
 public class AmongUsPluginLoader implements PluginLoader {
 
     private static final String DEPENDENCIES_FILE = "dependencies.json";
@@ -106,6 +109,9 @@ public class AmongUsPluginLoader implements PluginLoader {
             resolver.addRepository(new RemoteRepository.Builder(
                     url.getHost(),
                     "default",
+                    // using the central maven repository to download the dependencies,
+                    // would be a CDN which is against Terms of Service,
+                    // so we replace it with a mirror
                     "repo.maven.apache.org".equals(url.getHost())
                             ? MavenLibraryResolver.MAVEN_CENTRAL_DEFAULT_MIRROR
                             : repositoryUrl
