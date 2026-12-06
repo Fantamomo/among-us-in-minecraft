@@ -198,7 +198,7 @@ class SequenceEngineTest {
     fun testAllOfCompletesInAnyOrder() {
         var results: Pair<Int, Int>? = null
         val runner = advancement.createRunner {
-            val (a, b) = allOf {
+            val [a, b] = allOf {
                 branch("a") { awaitEvent<TestEventA>().value } to branch("b") { awaitEvent<TestEventB>().value }
             }
             results = a.result to b.result
