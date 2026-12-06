@@ -94,12 +94,15 @@ action-log-upload:
 ai:
   enabled: false
   provider:
-    # Currently only OpenRouter is supported
+    # Currently only OpenRouter amd OpenAI is supported
     type: openrouter
     base-url:
     chat-completions-path:
     model-path:
     embeddings-path:
+    responses-api-path:
+    moderations-path:
+    models-path:
   # You can specify more than one model here, separated by ";", e.g. "google/gemini-2.5-flash;google/gemini-2.5-pro"
   # The first model is used as the default model.
   # If the model fails, the next model is used, and so on.

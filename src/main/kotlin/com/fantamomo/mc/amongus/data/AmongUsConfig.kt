@@ -83,6 +83,7 @@ object AmongUsConfig : MainConfig() {
 
         object Provider : SubConfigSection("provider") {
             val type by enumeration<AiProvider>("type")
+                .nullable()
                 .default(AiProvider.OpenRouter)
             val baseUrl by string("base-url")
                 .default("")
@@ -91,6 +92,12 @@ object AmongUsConfig : MainConfig() {
             val modelPath by string("model-path")
                 .default("")
             val embeddingsPath by string("embeddings-path")
+                .default("")
+            val responsesAPIPath by string("responses-api-path")
+                .default("")
+            val moderationsPath by string("moderations-path")
+                .default("")
+            val modelsPath by string("models-path")
                 .default("")
         }
 
