@@ -8,7 +8,7 @@ import com.fantamomo.mc.amongus.game.Game
 import com.fantamomo.mc.amongus.game.GamePhase
 import com.fantamomo.mc.amongus.languages.component
 import com.fantamomo.mc.amongus.languages.string
-import com.fantamomo.mc.amongus.manager.ItemManager.mark
+import com.fantamomo.mc.amongus.manager.ItemManager.markWithGame
 import com.fantamomo.mc.amongus.player.AmongUsPlayer
 import com.fantamomo.mc.amongus.player.HumanAmongUsPlayer
 import com.fantamomo.mc.amongus.player.humanOrNull
@@ -24,6 +24,7 @@ import org.bukkit.Location
 import org.bukkit.craftbukkit.entity.CraftEntity
 import org.bukkit.craftbukkit.entity.CraftPlayer
 import org.bukkit.entity.*
+import org.bukkit.inventory.ItemStack
 import org.bukkit.util.Transformation
 import org.bukkit.util.Vector
 import org.joml.AxisAngle4f
@@ -66,7 +67,7 @@ class RoleRevealManager(override val game: Game) : HasGame {
             p.showEntity(AmongUs, viewEntity)
             p.setCamera(viewEntity)
 
-            val entities = spawnRevealEntities(lobbySpawn, forward, player)
+            val entities = spawnRevealEntities(lobbySpawn, forward, player,)
             playerEntities[player] = entities
             entities.showTo(p)
             playerAbilityIndex[player] = 0
@@ -124,7 +125,7 @@ class RoleRevealManager(override val game: Game) : HasGame {
             it.isInvulnerable = true
             it.isImmovable = true
             @Suppress("UsePropertyAccessSyntax")
-            it.equipment.setHelmet(player.color.toItemStack(player.armorTrim).mark(game))
+            it.equipment.setHelmet(player.color.toItemStack(player.armorTrim).markWithGame())
             it.profile = ResolvableProfile.resolvableProfile(player.profile)
             EntityManager.addEntityToRemoveOnEnd(game, it)
         }

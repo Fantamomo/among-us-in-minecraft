@@ -18,7 +18,7 @@ import com.fantamomo.mc.amongus.game.GamePhase
 import com.fantamomo.mc.amongus.integration.voicechat.AmongUsVoiceChatPlugin
 import com.fantamomo.mc.amongus.languages.component
 import com.fantamomo.mc.amongus.manager.EntityManager
-import com.fantamomo.mc.amongus.manager.ItemManager.mark
+import com.fantamomo.mc.amongus.manager.ItemManager.markWithGame
 import com.fantamomo.mc.amongus.modification.Modification
 import com.fantamomo.mc.amongus.role.Team
 import com.fantamomo.mc.amongus.role.crewmates.CrewmateRole
@@ -90,7 +90,7 @@ class HumanAmongUsPlayer internal constructor(
                             RefPersistentDataType.newRef(this)
                         )
                         @Suppress("UsePropertyAccessSyntax")
-                        mannequin.equipment.setHelmet(color.toItemStack(armorTrim).mark(game))
+                        mannequin.equipment.setHelmet(color.toItemStack(armorTrim).markWithGame())
                         EntityManager.addEntityToRemoveOnEnd(game, mannequin)
                     }
                 }
@@ -183,7 +183,7 @@ class HumanAmongUsPlayer internal constructor(
     @Suppress("UsePropertyAccessSyntax")
     override fun updateHelmet() {
         val helmet = color.toItemStack(armorTrim)
-        helmet.mark(game)
+        helmet.markWithGame()
         player?.inventory?.setHelmet(helmet)
         if (_wardrobeMannequin is Mannequin) wardrobeMannequin?.equipment?.setHelmet(helmet)
         if (!game.morphManager.isMorphed(this)) {

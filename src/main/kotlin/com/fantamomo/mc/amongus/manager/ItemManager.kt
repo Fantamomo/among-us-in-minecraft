@@ -4,6 +4,7 @@ import com.fantamomo.mc.amongus.AmongUsConstants
 import com.fantamomo.mc.amongus.game.Game
 import com.fantamomo.mc.amongus.player.HumanAmongUsPlayer
 import com.fantamomo.mc.amongus.util.CustomPersistentDataTypes
+import com.fantamomo.mc.amongus.util.HasGame
 import com.fantamomo.mc.amongus.util.removeItemIf
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
@@ -18,6 +19,13 @@ object ItemManager {
     inline fun ItemStack.mark(): ItemStack {
         contract { returnsParameter(this@mark) }
         return markItem(this)
+    }
+
+    @Suppress("NOTHING_TO_INLINE")
+    context(hasGame: HasGame)
+    inline fun ItemStack.markWithGame(): ItemStack {
+        contract { returnsParameter(this@markWithGame) }
+        return markItem(this, hasGame.game)
     }
 
     @Suppress("NOTHING_TO_INLINE")

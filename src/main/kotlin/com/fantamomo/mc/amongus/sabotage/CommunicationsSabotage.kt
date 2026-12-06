@@ -13,6 +13,7 @@ import com.fantamomo.mc.amongus.languages.string
 import com.fantamomo.mc.amongus.manager.ActionBarManager
 import com.fantamomo.mc.amongus.manager.EntityManager
 import com.fantamomo.mc.amongus.manager.ItemManager.mark
+import com.fantamomo.mc.amongus.manager.ItemManager.markWithGame
 import com.fantamomo.mc.amongus.manager.waypoint.FixedWaypointPosProvider
 import com.fantamomo.mc.amongus.manager.waypoint.WaypointManager
 import com.fantamomo.mc.amongus.player.*
@@ -84,7 +85,7 @@ class CommunicationsSabotage(
             val item = ItemType.PLAYER_HEAD.createItemStack {
                 it.playerProfile = profile
             }
-            item.mark(game)
+            item.markWithGame()
 
             val spawnLocation = position.clone().add(0.5, 0.5, 0.5)
 

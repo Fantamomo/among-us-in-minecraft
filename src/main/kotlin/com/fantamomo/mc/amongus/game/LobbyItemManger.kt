@@ -8,6 +8,7 @@ import com.fantamomo.mc.amongus.advancement.AdvancementsInventory
 import com.fantamomo.mc.amongus.languages.component
 import com.fantamomo.mc.amongus.languages.string
 import com.fantamomo.mc.amongus.manager.ItemManager.mark
+import com.fantamomo.mc.amongus.manager.ItemManager.markWithGame
 import com.fantamomo.mc.amongus.player.HumanAmongUsPlayer
 import com.fantamomo.mc.amongus.player.PlayerManager
 import com.fantamomo.mc.amongus.player.WardrobeInventory
@@ -130,7 +131,7 @@ class LobbyItemManger(override val game: Game) : HasGame {
                 config.displayName(displayName)
                 config.persistentDataContainer.set(LOBBY_ITEM_TYPE_KEY, persistentDataType, itemType)
             }
-            item.mark(game)
+            item.markWithGame()
             if (itemType.slot != index) inventory.setItem(index, null)
             inventory.setItem(itemType.slot, item)
         }
@@ -144,7 +145,7 @@ class LobbyItemManger(override val game: Game) : HasGame {
                     config.displayName(displayName)
                     config.persistentDataContainer.set(LOBBY_ITEM_TYPE_KEY, persistentDataType, itemType)
                 }
-                item.mark(game)
+                item.markWithGame()
                 inventory.setItem(itemType.slot, item)
             }
         }
