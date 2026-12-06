@@ -241,7 +241,7 @@ object BeekeeperRole : Role<BeekeeperRole, BeekeeperRole.AssignedBeekeeperRole> 
             player.game.actionLog.add(
                 BeekeeperActionElement.PlaceBeehive(
                     player.uuid,
-                    beehive.beehive.let { Triple(it.blockX, it.blockY, it.blockZ) })
+                    beehive.beehive.toActionLogLocationObject())
             )
             beehives.add(beehive)
 
