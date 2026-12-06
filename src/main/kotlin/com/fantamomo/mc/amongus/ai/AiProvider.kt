@@ -12,6 +12,10 @@ import ai.koog.prompt.llm.LLMProvider
 import com.fantamomo.mc.amongus.data.AmongUsConfig
 import com.fantamomo.mc.amongus.data.AmongUsConfig.AI.Provider as ProviderConfig
 
+// There are currently only OpenRouter and OpenAI supported
+// this is because every provider has its own API Endpoints and configuration
+// and while we have all clients in the classpath, we need to create for each provider its subset of config options
+// which is just not feasible, but will be added in the future (hopefully)
 enum class AiProvider(val llm: LLMProvider) {
     OpenRouter(LLMProvider.OpenRouter) {
         private val defaultConfig = OpenRouterClientSettings()
