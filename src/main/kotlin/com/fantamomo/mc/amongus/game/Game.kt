@@ -849,6 +849,10 @@ class Game(
                 if (data != null) {
                     val [uploadPath, ttl] = data
                     if (uploadPath.host == "localhost") {
+                        // if the server runs in the same machine, we can not send other players a localhost address
+                        // so we go through all players and use the virtual host address which tells us
+                        // how the player connected to this server, we use this address to send the url to the player
+                        // which will (hopefully) resolve to this machine and the open port
                         val uri = uploadPath.toURI()
                         for (target in targets) {
                             val url = URI(
