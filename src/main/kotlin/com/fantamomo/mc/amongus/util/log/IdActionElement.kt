@@ -14,6 +14,6 @@ open class IdActionElement(override val action: String) : ActionElement {
             is JsonPrimitive -> "($data)"
         }
         val name = this::class.java.simpleName
-        return "$name$dataString"
+        return "$name<$action>$dataString"
     }
 }
