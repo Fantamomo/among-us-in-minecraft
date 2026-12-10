@@ -4,7 +4,7 @@
 
 > A fan-made Minecraft plugin that brings the gameplay of Among Us to Minecraft.
 
-**[🕮 Documentation](https://docs.among-us-in-minecraft.fantamomo.com/)** · **[🗺️ Map Setup](https://docs.among-us-in-minecraft.fantamomo.com/demo/map/)** · **[🎮 Demo Server](https://docs.among-us-in-minecraft.fantamomo.com/demo/server)**
+**[Documentation](https://docs.among-us-in-minecraft.fantamomo.com/)** · **[Map Setup](https://docs.among-us-in-minecraft.fantamomo.com/demo/map/)** · **[Demo Server](https://docs.among-us-in-minecraft.fantamomo.com/demo/server)**
 
 > [!WARNING]  
 > This project is **not affiliated with, endorsed by, or associated with Innersloth or Mojang Studios**.  
@@ -16,10 +16,10 @@
 
 ## Features
 
-- **18+ Roles** - And more coming soon. ([List](https://docs.among-us-in-minecraft.fantamomo.com/roles/roles))
-- **Fully Customizable** – Play on every map – customize where tasks, sabotages, vents, cameras, and much more is.
-- **Various tasks** – Inspired by Among Us (especially Polus), fully rebuilt in Minecraft.
-- **Maps** – Create your own maps or use the pre-built one.
+- **21+ Roles**: And more coming soon. ([List](https://docs.among-us-in-minecraft.fantamomo.com/roles/roles))
+- **Fully Customizable**: Play on every map – customize where tasks, sabotages, vents, cameras, and much more is.
+- **Various tasks**: Inspired by Among Us (especially Polus), fully rebuilt in Minecraft.
+- **Maps**: Create your own maps or use the pre-built one.
 
 Check out the [documentation](https://docs.among-us-in-minecraft.fantamomo.com/) for more information.
 
@@ -30,7 +30,7 @@ Check out the [documentation](https://docs.among-us-in-minecraft.fantamomo.com/)
 Visit the [documentation](https://docs.among-us-in-minecraft.fantamomo.com/guides/getting-started) for more information.
 
 In short, you'll need:
-1. A Minecraft server. (Paper: `1.21.11`)
+1. A Minecraft server. (Paper: `26.3`)
 2. Place the plugin in your `/plugins` folder.
 3. Set up a map or download the [pre-built](https://docs.among-us-in-minecraft.fantamomo.com/demo/map) one.
 4. Play with your friends!
@@ -67,7 +67,7 @@ This project is split into multiple repositories:
 
 ## Intellectual Property
 
-This project uses **no original Among Us assets** — no textures, sounds, models, UI elements, or source code.
+This project uses **no original Among Us assets**, no textures, sounds, models, UI elements, or source code.
 
 All gameplay is recreated from scratch using vanilla Minecraft systems:
 - Tasks use **Minecraft inventory GUIs**
