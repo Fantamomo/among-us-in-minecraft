@@ -5,7 +5,7 @@
 # Among Us in Minecraft
 
 [![Documentation](https://img.shields.io/badge/Documentation-2563eb?style=for-the-badge&logo=gitbook&logoColor=white)](https://docs.among-us-in-minecraft.fantamomo.com/)
-[![Getting Started](https://img.shields.io/badge/Getting%20Started-238636?style=for-the-badge&logo=quicklook&logoColor=white)](https://docs.among-us-in-minecraft.fantamomo.com/getting-started)
+[![Getting Started](https://img.shields.io/badge/Getting%20Started-238636?style=for-the-badge&logo=quicklook&logoColor=white)](https://docs.among-us-in-minecraft.fantamomo.com/guides/getting-started/)
 [![Map Setup](https://img.shields.io/badge/Map%20Setup-8250df?style=for-the-badge&logo=googlemaps&logoColor=white)](https://docs.among-us-in-minecraft.fantamomo.com/demo/map/)
 [![Demo Server](https://img.shields.io/badge/Demo%20Server-d97706?style=for-the-badge&logo=rocket&logoColor=white)](https://docs.among-us-in-minecraft.fantamomo.com/demo/server)
 
