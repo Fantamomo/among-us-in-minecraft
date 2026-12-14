@@ -1,10 +1,17 @@
-![Among Us in Minecraft](banner.svg)
+<div align="center">
+
+<img src="banner.svg" alt="Among Us in Minecraft Banner" />
 
 # Among Us in Minecraft
 
-> A fan-made Minecraft plugin that brings the gameplay of Among Us to Minecraft.
+[![Documentation](https://img.shields.io/badge/Documentation-2563eb?style=for-the-badge&logo=gitbook&logoColor=white)](https://docs.among-us-in-minecraft.fantamomo.com/)
+[![Getting Started](https://img.shields.io/badge/Getting%20Started-238636?style=for-the-badge&logo=quicklook&logoColor=white)](https://docs.among-us-in-minecraft.fantamomo.com/getting-started)
+[![Map Setup](https://img.shields.io/badge/Map%20Setup-8250df?style=for-the-badge&logo=googlemaps&logoColor=white)](https://docs.among-us-in-minecraft.fantamomo.com/demo/map/)
+[![Demo Server](https://img.shields.io/badge/Demo%20Server-d97706?style=for-the-badge&logo=rocket&logoColor=white)](https://docs.among-us-in-minecraft.fantamomo.com/demo/server)
 
-**[Documentation](https://docs.among-us-in-minecraft.fantamomo.com/)** · **[Map Setup](https://docs.among-us-in-minecraft.fantamomo.com/demo/map/)** · **[Demo Server](https://docs.among-us-in-minecraft.fantamomo.com/demo/server)**
+A fan-made Minecraft plugin that brings the gameplay of Among Us to Minecraft.
+
+</div>
 
 > [!WARNING]  
 > This project is **not affiliated with, endorsed by, or associated with Innersloth or Mojang Studios**.  
@@ -16,18 +23,16 @@
 
 ## Features
 
-- **21+ Roles**: And more coming soon. ([List](https://docs.among-us-in-minecraft.fantamomo.com/roles/roles))
-- **Fully Customizable**: Play on every map – customize where tasks, sabotages, vents, cameras, and much more is.
-- **Various tasks**: Inspired by Among Us (especially Polus), fully rebuilt in Minecraft.
+- **21+ Roles**: And there are sill some coming. ([List](https://docs.among-us-in-minecraft.fantamomo.com/roles/roles))
+- **Fully Customizable**: Play on every map, setup where tasks, sabotages, vents, cameras, and much more is.
+- **Various tasks**: Inspired by Among Us (especially the Polus Map), fully rebuilt in Minecraft.
 - **Maps**: Create your own maps or use the pre-built one.
-
-Check out the [documentation](https://docs.among-us-in-minecraft.fantamomo.com/) for more information.
 
 ---
 
 ## Getting Started
 
-Visit the [documentation](https://docs.among-us-in-minecraft.fantamomo.com/guides/getting-started) for more information.
+Visit the [Getting Started](https://docs.among-us-in-minecraft.fantamomo.com/guides/getting-started) section for more information.
 
 In short, you'll need:
 1. A Minecraft server. (Paper: `26.3`)
@@ -39,19 +44,17 @@ In short, you'll need:
 
 ## Project Status
 
-**This plugin is still in active development.**
+**The plugin is working, but it is still in development**
 
-The core functionality is complete, and the plugin can be played with.
-
-But some features are still incomplete and being worked on.
-
-Also, there are some known bugs that are being worked on.
+Found a bug, or want a new feature? [Open an issue](https://github.com/Fantamomo/among-us-in-minecraft/issues/new)
 
 ---
 
 ## Demo
 
-We have a demo server running the plugin. [Check it out](https://docs.among-us-in-minecraft.fantamomo.com/demo/server)
+There is a demo server running the plugin. [Check it out](https://docs.among-us-in-minecraft.fantamomo.com/demo/server).
+
+Because the server cost money, it only runs for a limited time.
 
 ---
 
@@ -65,7 +68,7 @@ This project is split into multiple repositories:
 
 ---
 
-## Intellectual Property
+## Legal Notice
 
 This project uses **no original Among Us assets**, no textures, sounds, models, UI elements, or source code.
 
@@ -76,10 +79,7 @@ All gameplay is recreated from scratch using vanilla Minecraft systems:
 
 Some task and role names are borrowed from Among Us purely for recognizability and are used descriptively only.
 
----
-
-## Legal Notice
-
+In short:
 - Not an official Among Us product
 - Not affiliated with Innersloth LLC.
 - No original Among Us assets are used
